@@ -95,9 +95,6 @@
         </div>
 
         <div class="landing-nav-actions">
-          <button class="btn btn-secondary btn-sm" id="btn-landing-live-tracker" style="background:#f1f5f9; color:#0f172a; border-color:#cbd5e1; font-weight:700;">
-            <span style="font-size:0.95rem;">🚴</span> Live GPS Tracker
-          </button>
           <button class="btn btn-secondary btn-sm" id="btn-landing-signin">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path><polyline points="10 17 15 12 10 7"></polyline><line x1="15" y1="12" x2="3" y2="12"></line></svg>
             Sign In
@@ -325,8 +322,8 @@
             <span class="cart-count-badge" id="cart-counter">0</span>
           </button>
 
-          <!-- Live Fleet Tracker Button (Newly Added Mobility Feature) -->
-          <button class="btn btn-primary btn-sm" id="btn-live-fleet-tracker" title="Open Live GPS Mobility Tracker">
+          <!-- Live Fleet Tracker Button (Visible ONLY when active orders exist) -->
+          <button class="btn btn-primary btn-sm" id="btn-live-fleet-tracker" title="Open Live GPS Mobility Tracker" style="display:none;">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon></svg>
             Live GPS Telemetry 🚴
           </button>
@@ -389,7 +386,7 @@
         <div class="menu-section" id="menu-section">
           <div class="menu-header">
             <div>
-              <h2 id="active-restaurant-name">The Royal Biryani & Kebab Palace</h2>
+              <h2 id="active-restaurant-name">Bawarchi Biryani & Kebab Palace</h2>
               <p class="subtitle" id="active-restaurant-cuisine">Hyderabadi, Mughlai, Indian • 4.8 ★</p>
             </div>
             <div class="diet-filter-row">
@@ -455,7 +452,7 @@
 
           <!-- Partner Locked Kitchen Badge (Owner Only) -->
           <div id="partner-kitchen-locked-badge" style="display: none; align-items: center; gap: 0.5rem; font-weight: 700; color: #c2410c; background: #fff7ed; border: 1px solid #fed7aa; padding: 0.45rem 0.85rem; border-radius: 8px;">
-            <span>👨‍🍳 Assigned Kitchen: <strong id="partner-locked-kitchen-name">The Royal Biryani & Kebab Palace (ID #1)</strong></span>
+            <span>👨‍🍳 Assigned Kitchen: <strong id="partner-locked-kitchen-name">Bawarchi Biryani & Kebab Palace (ID #1)</strong></span>
           </div>
 
           <!-- Menu Stats Pills -->
@@ -577,7 +574,7 @@
           <div>
             <span class="badge-tag green">Partner Kitchen Insights</span>
             <h2>Kitchen Performance & Sales Metrics</h2>
-            <p class="subtitle">Operational statistics for Chef Sanjeev • The Royal Biryani & Kebab Palace</p>
+            <p class="subtitle">Operational statistics for Chef Sanjeev • Bawarchi Biryani & Kebab Palace</p>
           </div>
           <button class="btn btn-secondary btn-sm" id="btn-refresh-partner-analytics">Refresh Metrics</button>
         </div>
@@ -1215,15 +1212,15 @@
           <div id="tracking-progress-line" style="position:absolute; top:14px; left:5%; width:60%; height:3px; background:#10b981; z-index:1; transition:width 0.4s ease;"></div>
 
           <div style="position:relative; z-index:2; text-align:center;">
-            <div style="width:28px; height:28px; border-radius:50%; background:#10b981; color:#fff; display:flex; align-items:center; justify-content:center; margin:0 auto; font-size:0.75rem; font-weight:800;">✓</div>
+            <div id="step-placed-node" style="width:28px; height:28px; border-radius:50%; background:#10b981; color:#fff; display:flex; align-items:center; justify-content:center; margin:0 auto; font-size:0.75rem; font-weight:800;">✓</div>
             <span style="font-size:0.7rem; font-weight:700; color:#0f172a; display:block; margin-top:0.25rem;">Placed</span>
           </div>
           <div style="position:relative; z-index:2; text-align:center;">
-            <div style="width:28px; height:28px; border-radius:50%; background:#10b981; color:#fff; display:flex; align-items:center; justify-content:center; margin:0 auto; font-size:0.75rem; font-weight:800;">✓</div>
-            <span style="font-size:0.7rem; font-weight:700; color:#0f172a; display:block; margin-top:0.25rem;">Prepared</span>
+            <div id="step-prep-node" style="width:28px; height:28px; border-radius:50%; background:#10b981; color:#fff; display:flex; align-items:center; justify-content:center; margin:0 auto; font-size:0.75rem; font-weight:800;">🍳</div>
+            <span style="font-size:0.7rem; font-weight:700; color:#0f172a; display:block; margin-top:0.25rem;">Preparing</span>
           </div>
           <div style="position:relative; z-index:2; text-align:center;">
-            <div id="step-rider-node" style="width:28px; height:28px; border-radius:50%; background:#3b82f6; color:#fff; display:flex; align-items:center; justify-content:center; margin:0 auto; font-size:0.75rem; font-weight:800; animation:pulseNode 1.5s infinite;">🛵</div>
+            <div id="step-rider-node" style="width:28px; height:28px; border-radius:50%; background:#3b82f6; color:#fff; display:flex; align-items:center; justify-content:center; margin:0 auto; font-size:0.75rem; font-weight:800;">🛵</div>
             <span style="font-size:0.7rem; font-weight:700; color:#2563eb; display:block; margin-top:0.25rem;">In Transit</span>
           </div>
           <div style="position:relative; z-index:2; text-align:center;">
@@ -1264,7 +1261,7 @@
                 <span style="background:#fef3c7; color:#b45309; font-size:0.7rem; font-weight:700; padding:1px 5px; border-radius:4px;">⭐ 4.9</span>
               </div>
               <p style="font-size:0.75rem; color:#64748b; margin:0.15rem 0;">CraveDash Fleet Partner • Hero Splendor Plus (TS 09 EZ 4021)</p>
-              <span style="font-size:0.75rem; color:#059669; font-weight:600;">Verified Vaccine & Background Checked ✓</span>
+              <span style="font-size:0.75rem; color:#059669; font-weight:600;">Verified Partner ✓</span>
             </div>
           </div>
 

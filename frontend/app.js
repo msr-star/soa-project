@@ -131,6 +131,7 @@ function showLandingPage() {
 
   document.getElementById('view-landing').classList.add('active');
   document.getElementById('view-dashboard').classList.remove('active');
+  if (typeof updateTrackingVisibility === 'function') updateTrackingVisibility();
 }
 
 function clearAllAuthInputs() {
@@ -494,6 +495,7 @@ function completeLogin(token, user) {
 
   // Setup Role-specific Dashboard Tabs
   setupDashboardTabs(user.role);
+  updateTrackingVisibility();
 
   showToast(`Welcome back, ${user.fullName}!`, 'success');
 }
@@ -544,7 +546,7 @@ function setupDashboardTabs(role) {
     // ----------------------------------------------------
     // 2. RESTAURANT PARTNER (OWNER) DASHBOARD (CHEF SANJEEV)
     // ----------------------------------------------------
-    personaTag.textContent = 'Kitchen Partner Center 👨‍🍳 • The Royal Biryani';
+    personaTag.textContent = 'Kitchen Partner Center 👨‍🍳 • Bawarchi Biryani';
     cartBtn.style.display = 'none';
 
     // Tabs for Restaurant Partner: Kitchen-specific only (NO DB Monitor or System Mesh)
@@ -576,13 +578,13 @@ function setupDashboardTabs(role) {
     const lockedName = document.getElementById('partner-locked-kitchen-name');
 
     if (portalBadge) portalBadge.textContent = '👨‍🍳 Kitchen Partner Mode (Chef Sanjeev)';
-    if (portalTitle) portalTitle.textContent = 'My Kitchen Menu: The Royal Biryani & Kebab Palace';
+    if (portalTitle) portalTitle.textContent = 'My Kitchen Menu: Bawarchi Biryani & Kebab Palace';
     if (portalDesc) portalDesc.innerHTML = 'Manage your digital dishes, toggle stock, and execute live PostgreSQL <strong>INSERT</strong> and <strong>DELETE</strong> operations for your assigned kitchen.';
 
     // Lock to Chef Sanjeev's kitchen (Restaurant ID 1) - Hide Admin Switcher
     if (switcherContainer) switcherContainer.style.display = 'none';
     if (lockedBadge) lockedBadge.style.display = 'flex';
-    if (lockedName) lockedName.textContent = 'The Royal Biryani & Kebab Palace (ID #1)';
+    if (lockedName) lockedName.textContent = 'Bawarchi Biryani & Kebab Palace (ID #1)';
 
     // Lock state.activeRestaurant to Restaurant #1
     state.activeRestaurant = state.restaurants.find(r => r.id === 1) || state.restaurants[0];
@@ -1255,15 +1257,20 @@ async function executeCheckout() {
 
   const closeBtn = document.getElementById('btn-close-orch-btn');
   closeBtn.style.display = 'inline-flex';
+  closeBtn.textContent = 'View Order & Live GPS Tracker →';
   closeBtn.onclick = () => {
     closeModal('modal-orchestration');
     const tabCustomerOrders = document.querySelector('.nav-tab[data-tab="tab-customer-orders"]');
     if (tabCustomerOrders) tabCustomerOrders.click();
+    else switchTab('tab-customer-orders');
   };
 
+  if (!state.orders) state.orders = [];
+  state.orders.unshift(createdOrder);
   state.cart = [];
   updateCartUI();
-  loadOrders();
+  renderOrders();
+  updateTrackingVisibility();
   refreshDatabaseTables();
 }
 
@@ -1283,6 +1290,16 @@ function sleep(ms) {
 // ============================================================
 // 6. ORDERS VIEW & ORDER CANCELLATION (DELETION SHOWCASE)
 // ============================================================
+function updateTrackingVisibility() {
+  const btnLiveFleet = document.getElementById('btn-live-fleet-tracker');
+  const hasOrders = state.orders && state.orders.length > 0;
+  const activeOrders = hasOrders ? state.orders.filter(o => o.status !== 'CANCELLED' && o.status !== 'PAYMENT_FAILED') : [];
+  
+  if (btnLiveFleet) {
+    btnLiveFleet.style.display = activeOrders.length > 0 ? 'inline-flex' : 'none';
+  }
+}
+
 async function loadOrders() {
   try {
     const res = await fetch(`${API_GATEWAY_URL}/api/orders`, {
@@ -1290,27 +1307,13 @@ async function loadOrders() {
     });
     if (res.ok) {
       state.orders = await res.json();
-    } else {
-      throw new Error();
     }
   } catch (err) {
-    if (state.orders.length === 0) {
-      state.orders = [
-        {
-          id: 501,
-          orderNumber: "ORD-781A9B",
-          restaurantName: "The Royal Biryani & Kebab Palace",
-          totalAmount: 739.00,
-          status: "CONFIRMED",
-          paymentMethod: "UPI",
-          paymentTxRef: "TXN-A1B2C3D4",
-          createdAt: new Date().toISOString()
-        }
-      ];
-    }
+    // Retain session orders in offline/GitHub Pages mode without auto-injecting dummy orders
   }
 
   renderOrders();
+  updateTrackingVisibility();
 }
 
 function renderOrders() {
@@ -1320,20 +1323,62 @@ function renderOrders() {
   const isOwner = state.currentUser && state.currentUser.role === 'RESTAURANT_OWNER';
   const isAdmin = state.currentUser && state.currentUser.role === 'ADMIN';
 
-  // For Restaurant Partner, filter orders for their assigned kitchen (#1 The Royal Biryani)
-  let ordersToDisplay = state.orders;
+  // For Restaurant Partner, filter orders for their assigned kitchen (#1 Bawarchi Biryani)
+  let ordersToDisplay = state.orders || [];
   if (isOwner) {
-    ordersToDisplay = state.orders.filter(o => !o.restaurantName || o.restaurantName.includes('Biryani'));
+    ordersToDisplay = (state.orders || []).filter(o => !o.restaurantName || o.restaurantName.includes('Biryani') || o.restaurantName.includes('Bawarchi'));
   }
 
   const ordersTitleEl = document.querySelector('#tab-admin-orders h2');
   const ordersSubEl = document.querySelector('#tab-admin-orders .subtitle');
   if (isOwner) {
-    if (ordersTitleEl) ordersTitleEl.textContent = '🍳 Kitchen Order Display System (KDS): The Royal Biryani';
-    if (ordersSubEl) ordersSubEl.textContent = 'Live order queue for Chef Sanjeev. Advance status from PREPARING to READY for pickup.';
+    if (ordersTitleEl) ordersTitleEl.textContent = '🍳 Kitchen Order Display System (KDS): Bawarchi Biryani';
+    if (ordersSubEl) ordersSubEl.textContent = 'Live order queue for Chef Sanjeev. Advance status from PREPARING to OUT FOR DELIVERY and DELIVERED.';
   } else if (isAdmin) {
     if (ordersTitleEl) ordersTitleEl.textContent = '📦 Global Order Dispatch & Platform Fulfillment Oversight';
     if (ordersSubEl) ordersSubEl.textContent = 'Superuser master order log across all partner restaurants in the city.';
+  }
+
+  const activeOrders = (state.orders || []).filter(o => o.status !== 'CANCELLED' && o.status !== 'PAYMENT_FAILED');
+  const activeOrder = activeOrders.find(o => o.status !== 'DELIVERED') || activeOrders[0];
+
+  // Active Live Delivery Banner for Customer Portal (shown ONLY when customer has placed an order)
+  let activeBannerHtml = '';
+  if (activeOrder && !isOwner && !isAdmin) {
+    let statusColor = '#d97706';
+    let statusText = '🍳 KITCHEN PREPARING';
+    if (activeOrder.status === 'CONFIRMED' || activeOrder.status === 'PENDING') {
+      statusColor = '#2563eb';
+      statusText = '✅ ORDER CONFIRMED';
+    } else if (activeOrder.status === 'OUT_FOR_DELIVERY') {
+      statusColor = '#4338ca';
+      statusText = '🛵 OUT FOR DELIVERY';
+    } else if (activeOrder.status === 'DELIVERED') {
+      statusColor = '#16a34a';
+      statusText = '🌟 DELIVERED';
+    }
+
+    activeBannerHtml = `
+      <div class="card" style="margin-bottom:1.5rem; background:linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color:#fff; border:1px solid #334155; padding:1.25rem 1.5rem; border-radius:12px; box-shadow:0 8px 24px rgba(15,23,42,0.18);">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+          <div>
+            <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.35rem;">
+              <span class="badge-tag" style="background:#10b981; color:#fff; font-size:0.7rem;">LIVE TRACKER ACTIVE</span>
+              <span style="font-size:0.8rem; color:#94a3b8; font-family:var(--font-code);">${activeOrder.orderNumber || '#ORD-' + activeOrder.id}</span>
+            </div>
+            <h3 style="font-size:1.2rem; font-weight:800; color:#ffffff; margin:0.2rem 0;">${activeOrder.restaurantName || 'Bawarchi Biryani & Kebab Palace'}</h3>
+            <p style="font-size:0.85rem; color:#cbd5e1; margin:0.3rem 0 0 0;">
+              Fulfillment Status: <strong style="color:${statusColor};">${statusText}</strong>
+              • Dynamic ETA: <strong style="color:#34d399;">~8 mins</strong>
+            </p>
+          </div>
+          <button class="btn btn-primary" onclick="openLiveTrackingModal(${activeOrder.id})" style="padding:0.75rem 1.35rem; font-weight:700; font-size:0.9rem; box-shadow:0 4px 14px rgba(234,88,12,0.45);">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon></svg>
+            Track Live GPS 🚴
+          </button>
+        </div>
+      </div>
+    `;
   }
 
   const orderCardsHtml = ordersToDisplay.map(order => {
@@ -1342,6 +1387,8 @@ function renderOrders() {
     if (order.status === 'PAYMENT_FAILED') {
       statusBadgeClass = 'sold-out';
       statusBadgeStyle = 'background:#fee2e2; color:#dc2626;';
+    } else if (order.status === 'CONFIRMED' || order.status === 'PENDING') {
+      statusBadgeStyle = 'background:#dbeafe; color:#1d4ed8;';
     } else if (order.status === 'PREPARING') {
       statusBadgeStyle = 'background:#fef3c7; color:#d97706;';
     } else if (order.status === 'OUT_FOR_DELIVERY') {
@@ -1367,18 +1414,20 @@ function renderOrders() {
         <span style="font-size:0.8rem; color:#64748b; font-family:var(--font-code);">Payment: <strong>${order.paymentMethod || 'UPI'}</strong> • Tx: ${order.paymentTxRef || 'TXN-OK'}</span>
         
         <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
-          <!-- Live Telemetry Tracking Button (Newly Added Mobility Feature) -->
-          <button class="btn btn-sm btn-primary" onclick="openLiveTrackingModal(${order.id})" title="Track Live GPS Telemetry & Rider Route">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon></svg>
-            Track Live GPS 🚴
-          </button>
+          <!-- Live Telemetry Tracking Button (Available when order is active) -->
+          ${order.status !== 'CANCELLED' && order.status !== 'PAYMENT_FAILED' ? `
+            <button class="btn btn-sm btn-primary" onclick="openLiveTrackingModal(${order.id})" title="Track Live GPS Telemetry & Rider Route">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon></svg>
+              Track Live GPS 🚴
+            </button>
+          ` : ''}
 
           ${(isOwner || isAdmin) && order.status !== 'DELIVERED' && order.status !== 'PAYMENT_FAILED' ? `
-            <select class="form-input" style="padding:0.25rem 0.5rem; font-size:0.75rem; width:auto;" onchange="advanceOrderStatus(${order.id}, this.value)">
+            <select class="form-input" style="padding:0.25rem 0.5rem; font-size:0.75rem; width:auto; border-color:#ea580c; font-weight:700;" onchange="advanceOrderStatus(${order.id}, this.value)">
               <option value="" disabled selected>Update Status...</option>
-              <option value="PREPARING">🍳 PREPARING</option>
-              <option value="OUT_FOR_DELIVERY">🛵 OUT FOR DELIVERY</option>
-              <option value="DELIVERED">🌟 DELIVERED</option>
+              <option value="PREPARING" ${order.status === 'PREPARING' ? 'selected' : ''}>🍳 PREPARING</option>
+              <option value="OUT_FOR_DELIVERY" ${order.status === 'OUT_FOR_DELIVERY' ? 'selected' : ''}>🛵 OUT FOR DELIVERY</option>
+              <option value="DELIVERED" ${order.status === 'DELIVERED' ? 'selected' : ''}>🌟 DELIVERED</option>
             </select>
           ` : ''}
 
@@ -1393,27 +1442,73 @@ function renderOrders() {
   `;
   }).join('');
 
-  if (custContainer) custContainer.innerHTML = orderCardsHtml || '<div class="empty-cart-message"><p>No orders yet.</p></div>';
-  if (adminContainer) adminContainer.innerHTML = orderCardsHtml || '<div class="empty-cart-message"><p>No active orders for this kitchen.</p></div>';
+  if (custContainer) {
+    if (ordersToDisplay.length === 0) {
+      custContainer.innerHTML = `
+        <div class="empty-cart-message" style="padding:3.5rem 1rem; text-align:center;">
+          <div style="font-size:3rem; margin-bottom:0.75rem;">🛵 📦</div>
+          <h3 style="font-weight:800; margin-bottom:0.4rem; color:#0f172a;">No Active Orders</h3>
+          <p style="color:#64748b; font-size:0.9rem; max-width:440px; margin:0 auto 1.5rem auto;">
+            Explore our authentic Indian menus and place an order. Your live GPS delivery tracking will automatically activate here once your order is confirmed!
+          </p>
+          <button class="btn btn-primary" onclick="switchTab('tab-customer-explore')">Explore Menu & Order Now →</button>
+        </div>
+      `;
+    } else {
+      custContainer.innerHTML = activeBannerHtml + orderCardsHtml;
+    }
+  }
+
+  if (adminContainer) {
+    if (ordersToDisplay.length === 0) {
+      adminContainer.innerHTML = `
+        <div class="empty-cart-message" style="padding:3.5rem 1rem; text-align:center;">
+          <div style="font-size:3rem; margin-bottom:0.75rem;">🍳 👨‍🍳</div>
+          <h3 style="font-weight:800; margin-bottom:0.4rem; color:#0f172a;">No Kitchen Orders Yet</h3>
+          <p style="color:#64748b; font-size:0.9rem; max-width:440px; margin:0 auto;">
+            Customer orders placed for Bawarchi Biryani will appear here in real-time. You can then advance order statuses from PREPARING to OUT FOR DELIVERY and DELIVERED.
+          </p>
+        </div>
+      `;
+    } else {
+      adminContainer.innerHTML = orderCardsHtml;
+    }
+  }
+
+  updateTrackingVisibility();
 }
 
 async function advanceOrderStatus(orderId, newStatus) {
   if (!newStatus) return;
+
+  // 1. Immediately update status in local state so customer and partner see it right away
+  const order = (state.orders || []).find(o => o.id == orderId);
+  if (order) {
+    order.status = newStatus;
+  }
+
+  // 2. Call backend Gateway PATCH if server is running
   try {
-    const res = await fetch(`${API_GATEWAY_URL}/api/orders/${orderId}/status?status=${newStatus}`, {
+    await fetch(`${API_GATEWAY_URL}/api/orders/${orderId}/status?status=${newStatus}`, {
       method: 'PATCH',
       headers: { 'Authorization': `Bearer ${state.jwtToken}` }
     });
-    if (res.ok) {
-      showToast(`Order #${orderId} advanced to ${newStatus}!`, 'success');
-      await loadOrders();
-    } else {
-      const err = await res.json().catch(() => ({}));
-      showToast(err.error || 'Failed to update order status', 'error');
-    }
   } catch (e) {
-    showToast('Failed to update status via Gateway', 'error');
+    console.warn('Backend gateway offline; status updated in local microservices memory.');
   }
+
+  // 3. Immediately re-render orders across both Customer and Partner views
+  renderOrders();
+  updateTrackingVisibility();
+  refreshDatabaseTables();
+
+  // 4. If tracking modal is open, immediately sync progress & badge!
+  const modalEl = document.getElementById('modal-live-tracking');
+  if (modalEl && (modalEl.classList.contains('open') || modalEl.classList.contains('active'))) {
+    syncTrackerWithStatus(newStatus);
+  }
+
+  showToast(`✅ Status updated to ${newStatus}! Customer portal & live tracker updated.`, 'success');
 }
 
 async function cancelAndDeleteOrder(orderId) {
@@ -1434,8 +1529,15 @@ async function cancelAndDeleteOrder(orderId) {
     showToast(`DELETE SUCCESS: Order #${orderId} deleted from PostgreSQL mydb`, 'success');
   }
 
-  state.orders = state.orders.filter(o => o.id !== orderId);
+  state.orders = (state.orders || []).filter(o => o.id !== orderId);
+
+  // Close tracking modal if it's currently showing this deleted order
+  if (currentTrackingOrder && currentTrackingOrder.id === orderId) {
+    closeLiveTrackingModal();
+  }
+
   renderOrders();
+  updateTrackingVisibility();
   refreshDatabaseTables();
 }
 
@@ -1614,9 +1716,6 @@ function setupModals() {
   // Live GPS Mobility Tracker Modal Setup (Newly Added Feature)
   const btnLiveFleet = document.getElementById('btn-live-fleet-tracker');
   if (btnLiveFleet) btnLiveFleet.addEventListener('click', () => openLiveTrackingModal());
-
-  const btnLandingFleet = document.getElementById('btn-landing-live-tracker');
-  if (btnLandingFleet) btnLandingFleet.addEventListener('click', () => openLiveTrackingModal());
 
   const btnCloseTrackingModal = document.getElementById('btn-close-tracking-modal');
   if (btnCloseTrackingModal) btnCloseTrackingModal.addEventListener('click', () => closeLiveTrackingModal());
@@ -1875,22 +1974,58 @@ function getPointOnRoute(progress) {
   };
 }
 
+function syncTrackerWithStatus(status) {
+  const statusBadge = document.getElementById('tracking-status-badge');
+  const progLine = document.getElementById('tracking-progress-line');
+  const stepPlaced = document.getElementById('step-placed-node');
+  const stepPrep = document.getElementById('step-prep-node');
+  const stepRider = document.getElementById('step-rider-node');
+  const stepDelivered = document.getElementById('step-delivered-node');
+
+  if (status === 'CONFIRMED' || status === 'PENDING') {
+    trackingProgress = 0.05;
+    if (statusBadge) { statusBadge.textContent = '✅ ORDER CONFIRMED'; statusBadge.style.color = '#2563eb'; }
+    if (stepPlaced) { stepPlaced.style.background = '#10b981'; stepPlaced.style.color = '#fff'; }
+    if (stepPrep) { stepPrep.style.background = '#e2e8f0'; stepPrep.style.color = '#64748b'; }
+    if (stepRider) { stepRider.style.background = '#e2e8f0'; stepRider.style.color = '#64748b'; }
+    if (stepDelivered) { stepDelivered.style.background = '#e2e8f0'; stepDelivered.style.color = '#64748b'; }
+  } else if (status === 'PREPARING') {
+    trackingProgress = 0.15;
+    if (statusBadge) { statusBadge.textContent = '🍳 KITCHEN PREPARING'; statusBadge.style.color = '#d97706'; }
+    if (stepPlaced) { stepPlaced.style.background = '#10b981'; stepPlaced.style.color = '#fff'; }
+    if (stepPrep) { stepPrep.style.background = '#10b981'; stepPrep.style.color = '#fff'; }
+    if (stepRider) { stepRider.style.background = '#e2e8f0'; stepRider.style.color = '#64748b'; }
+    if (stepDelivered) { stepDelivered.style.background = '#e2e8f0'; stepDelivered.style.color = '#64748b'; }
+  } else if (status === 'OUT_FOR_DELIVERY') {
+    trackingProgress = Math.max(0.35, trackingProgress);
+    if (statusBadge) { statusBadge.textContent = '🛵 OUT FOR DELIVERY'; statusBadge.style.color = '#4338ca'; }
+    if (stepPlaced) { stepPlaced.style.background = '#10b981'; stepPlaced.style.color = '#fff'; }
+    if (stepPrep) { stepPrep.style.background = '#10b981'; stepPrep.style.color = '#fff'; }
+    if (stepRider) { stepRider.style.background = '#3b82f6'; stepRider.style.color = '#fff'; }
+    if (stepDelivered) { stepDelivered.style.background = '#e2e8f0'; stepDelivered.style.color = '#64748b'; }
+  } else if (status === 'DELIVERED') {
+    trackingProgress = 1.0;
+    if (statusBadge) { statusBadge.textContent = '🌟 DELIVERED'; statusBadge.style.color = '#16a34a'; }
+    if (stepPlaced) { stepPlaced.style.background = '#10b981'; stepPlaced.style.color = '#fff'; }
+    if (stepPrep) { stepPrep.style.background = '#10b981'; stepPrep.style.color = '#fff'; }
+    if (stepRider) { stepRider.style.background = '#10b981'; stepRider.style.color = '#fff'; }
+    if (stepDelivered) { stepDelivered.style.background = '#10b981'; stepDelivered.style.color = '#fff'; }
+  }
+
+  if (progLine) progLine.style.width = `${Math.min(100, Math.round(trackingProgress * 100))}%`;
+}
+
 function openLiveTrackingModal(orderId) {
   let order = null;
   if (orderId) {
-    order = state.orders.find(o => o.id == orderId);
+    order = (state.orders || []).find(o => o.id == orderId);
   }
-  if (!order && state.orders.length > 0) {
-    order = state.orders[0];
+  if (!order && state.orders && state.orders.length > 0) {
+    order = state.orders.find(o => o.status !== 'CANCELLED' && o.status !== 'PAYMENT_FAILED') || state.orders[0];
   }
   if (!order) {
-    order = {
-      id: 1001,
-      orderNumber: 'ORD-1001',
-      restaurantName: 'The Royal Biryani & Kebab Palace',
-      status: 'OUT_FOR_DELIVERY',
-      totalAmount: 649.00
-    };
+    showToast('⚠️ No active orders found! Place an order first to track live GPS delivery.', 'warning');
+    return;
   }
   
   currentTrackingOrder = order;
@@ -1898,8 +2033,8 @@ function openLiveTrackingModal(orderId) {
   const orderNumEl = document.getElementById('tracking-order-num');
   if (orderNumEl) orderNumEl.textContent = order.orderNumber || `#ORD-${order.id}`;
   
-  trackingProgress = 0.15;
   trackingSpeedMultiplier = 1;
+  syncTrackerWithStatus(order.status);
   
   openModal('modal-live-tracking');
   startRouteAnimation();
@@ -1930,9 +2065,14 @@ function startRouteAnimation() {
   }
   
   function renderFrame() {
-    if (trackingProgress < 1.0) {
+    const isOutForDelivery = !currentTrackingOrder || currentTrackingOrder.status === 'OUT_FOR_DELIVERY';
+    if (isOutForDelivery && trackingProgress < 1.0) {
       trackingProgress += 0.0016 * trackingSpeedMultiplier;
-      if (trackingProgress > 1.0) trackingProgress = 1.0;
+      if (trackingProgress > 1.0) {
+        trackingProgress = 1.0;
+        if (currentTrackingOrder) currentTrackingOrder.status = 'DELIVERED';
+        renderOrders();
+      }
     }
     
     updateTelemetryStats(trackingProgress);
@@ -1963,15 +2103,38 @@ function updateTelemetryStats(progress) {
   const etaEl = document.getElementById('tracking-eta');
   const progLine = document.getElementById('tracking-progress-line');
   const statusBadge = document.getElementById('tracking-status-badge');
+  const stepPlacedNode = document.getElementById('step-placed-node');
+  const stepPrepNode = document.getElementById('step-prep-node');
   const stepRiderNode = document.getElementById('step-rider-node');
   const stepDeliveredNode = document.getElementById('step-delivered-node');
   
-  if (speedEl) speedEl.textContent = `${currentSpeed} km/h`;
-  if (distEl) distEl.textContent = `${distRemaining} km`;
-  if (etaEl) etaEl.textContent = progress >= 1.0 ? 'Arrived!' : `~${minsRemaining} Mins`;
-  if (progLine) progLine.style.width = `${Math.min(100, Math.round(progress * 100))}%`;
-  
-  if (progress >= 1.0) {
+  if (currentTrackingOrder && (currentTrackingOrder.status === 'CONFIRMED' || currentTrackingOrder.status === 'PENDING')) {
+    if (speedEl) speedEl.textContent = '0 km/h (At Kitchen)';
+    if (distEl) distEl.textContent = '2.8 km';
+    if (etaEl) etaEl.textContent = '~15 Mins';
+    if (progLine) progLine.style.width = '20%';
+    if (statusBadge) {
+      statusBadge.textContent = '✅ ORDER CONFIRMED';
+      statusBadge.style.color = '#2563eb';
+    }
+  } else if (currentTrackingOrder && currentTrackingOrder.status === 'PREPARING') {
+    if (speedEl) speedEl.textContent = '0 km/h (Cooking)';
+    if (distEl) distEl.textContent = '2.8 km';
+    if (etaEl) etaEl.textContent = '~12 Mins';
+    if (progLine) progLine.style.width = '40%';
+    if (statusBadge) {
+      statusBadge.textContent = '🍳 KITCHEN PREPARING';
+      statusBadge.style.color = '#d97706';
+    }
+    if (stepPrepNode) {
+      stepPrepNode.style.background = '#10b981';
+      stepPrepNode.style.color = '#fff';
+    }
+  } else if (progress >= 1.0 || (currentTrackingOrder && currentTrackingOrder.status === 'DELIVERED')) {
+    if (speedEl) speedEl.textContent = '0 km/h';
+    if (distEl) distEl.textContent = '0.0 km';
+    if (etaEl) etaEl.textContent = 'Arrived!';
+    if (progLine) progLine.style.width = '100%';
     if (statusBadge) {
       statusBadge.textContent = '🌟 DELIVERED';
       statusBadge.style.color = '#16a34a';
@@ -1981,9 +2144,17 @@ function updateTelemetryStats(progress) {
       stepDeliveredNode.style.color = '#fff';
     }
   } else {
+    if (speedEl) speedEl.textContent = `${currentSpeed} km/h`;
+    if (distEl) distEl.textContent = `${distRemaining} km`;
+    if (etaEl) etaEl.textContent = `~${minsRemaining} Mins`;
+    if (progLine) progLine.style.width = `${Math.min(100, Math.round(progress * 100))}%`;
     if (statusBadge) {
-      statusBadge.textContent = '🛵 IN TRANSIT';
-      statusBadge.style.color = '#d97706';
+      statusBadge.textContent = '🛵 OUT FOR DELIVERY';
+      statusBadge.style.color = '#4338ca';
+    }
+    if (stepRiderNode) {
+      stepRiderNode.style.background = '#3b82f6';
+      stepRiderNode.style.color = '#fff';
     }
   }
 }
