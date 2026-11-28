@@ -1790,3 +1790,10 @@ body {
 .toast.error { border-left: 4px solid var(--accent-red); }
 .toast.info { border-left: 4px solid var(--accent-blue); }
 
+/* Newly Added Feature: Live Telemetry Pulse Animation */
+@keyframes pulseNode {
+  0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.7); }
+  70% { transform: scale(1.15); box-shadow: 0 0 0 10px rgba(59, 130, 246, 0); }
+  100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(59, 130, 246, 0); }
+}
+

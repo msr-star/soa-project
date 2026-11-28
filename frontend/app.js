@@ -10,7 +10,26 @@
  * - Simple Veg / Non-Veg diet tags only
  */
 
-const API_GATEWAY_URL = 'http://localhost:8080';
+let API_GATEWAY_URL = 'http://localhost:8000'; // Default port 8000 (matches STS Boot Dashboard)
+
+// Auto-detect gateway port between 8000 and 8080
+async function detectGatewayPort() {
+  const candidatePorts = ['8000', '8080'];
+  for (const port of candidatePorts) {
+    try {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 800);
+      await fetch(`http://localhost:${port}/actuator/health`, { method: 'GET', mode: 'no-cors', signal: controller.signal });
+      clearTimeout(timeoutId);
+      API_GATEWAY_URL = `http://localhost:${port}`;
+      console.log(`[CraveDash] API Gateway active on ${API_GATEWAY_URL}`);
+      return API_GATEWAY_URL;
+    } catch (e) {
+      // test next
+    }
+  }
+  return API_GATEWAY_URL;
+}
 
 // Verified Pexels Food Photos (Fast & Reliable CDN)
 const PEXELS_PHOTOS = {
@@ -28,15 +47,17 @@ const PEXELS_PHOTOS = {
   restaurant3: "https://images.pexels.com/photos/1640777/pexels-photo-1640777.jpeg?auto=compress&cs=tinysrgb&w=800"
 };
 
-// Service Ports for Direct Health Pinging
-const SERVICES_MAP = [
-  { id: 'svc-eureka', name: 'Eureka Registry', url: 'http://localhost:8761' },
-  { id: 'svc-gateway', name: 'API Gateway', url: 'http://localhost:8080/actuator/health' },
-  { id: 'svc-auth', name: 'Auth Service', url: 'http://localhost:8080/api/auth/health' },
-  { id: 'svc-restaurant', name: 'Restaurant Service', url: 'http://localhost:8080/api/restaurants/health' },
-  { id: 'svc-order', name: 'Order Service', url: 'http://localhost:8080/api/orders/health' },
-  { id: 'svc-payment', name: 'Payment Service', url: 'http://localhost:8080/api/payments/health' }
-];
+// Service Ports for Direct Health Pinging (Dynamically built with API_GATEWAY_URL)
+function getServicesMap() {
+  return [
+    { id: 'svc-eureka', name: 'Eureka Registry', url: 'http://localhost:8761' },
+    { id: 'svc-gateway', name: 'API Gateway', url: `${API_GATEWAY_URL}/actuator/health` },
+    { id: 'svc-auth', name: 'Auth Service', url: `${API_GATEWAY_URL}/api/auth/health` },
+    { id: 'svc-restaurant', name: 'Restaurant Service', url: `${API_GATEWAY_URL}/api/restaurants/health` },
+    { id: 'svc-order', name: 'Order Service', url: `${API_GATEWAY_URL}/api/orders/health` },
+    { id: 'svc-payment', name: 'Payment Service', url: `${API_GATEWAY_URL}/api/payments/health` }
+  ];
+}
 
 // Application State
 const state = {
@@ -1314,7 +1335,13 @@ function renderOrders() {
       <div style="display:flex; justify-content:space-between; align-items:center; padding-top:0.75rem; border-top:1px solid #e2e8f0; flex-wrap:wrap; gap:0.5rem;">
         <span style="font-size:0.8rem; color:#64748b; font-family:var(--font-code);">Payment: <strong>${order.paymentMethod || 'UPI'}</strong> • Tx: ${order.paymentTxRef || 'TXN-OK'}</span>
         
-        <div style="display:flex; gap:0.5rem; align-items:center;">
+        <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
+          <!-- Live Telemetry Tracking Button (Newly Added Mobility Feature) -->
+          <button class="btn btn-sm btn-primary" onclick="openLiveTrackingModal(${order.id})" title="Track Live GPS Telemetry & Rider Route">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon></svg>
+            Track Live GPS 🚴
+          </button>
+
           ${(isOwner || isAdmin) && order.status !== 'DELIVERED' && order.status !== 'PAYMENT_FAILED' ? `
             <select class="form-input" style="padding:0.25rem 0.5rem; font-size:0.75rem; width:auto;" onchange="advanceOrderStatus(${order.id}, this.value)">
               <option value="" disabled selected>Update Status...</option>
@@ -1502,7 +1529,9 @@ async function refreshDatabaseTables() {
 // 8. SERVICE PING & MODALS
 // ============================================================
 async function pingServiceMesh() {
-  SERVICES_MAP.forEach(async (svc) => {
+  await detectGatewayPort();
+  const services = getServicesMap();
+  services.forEach(async (svc) => {
     const el = document.getElementById(svc.id);
     if (!el) return;
     const dot = el.querySelector('.status-circle');
@@ -1550,6 +1579,30 @@ function setupModals() {
 
   const btnCloseJwtFooter = document.getElementById('btn-close-jwt-footer');
   if (btnCloseJwtFooter) btnCloseJwtFooter.addEventListener('click', () => closeModal('modal-jwt'));
+
+  // Live GPS Mobility Tracker Modal Setup (Newly Added Feature)
+  const btnLiveFleet = document.getElementById('btn-live-fleet-tracker');
+  if (btnLiveFleet) btnLiveFleet.addEventListener('click', () => openLiveTrackingModal());
+
+  const btnCloseTrackingModal = document.getElementById('btn-close-tracking-modal');
+  if (btnCloseTrackingModal) btnCloseTrackingModal.addEventListener('click', () => closeLiveTrackingModal());
+
+  const btnCloseTrackingFooter = document.getElementById('btn-close-tracking-footer');
+  if (btnCloseTrackingFooter) btnCloseTrackingFooter.addEventListener('click', () => closeLiveTrackingModal());
+
+  const btnReplayTrip = document.getElementById('btn-tracking-replay');
+  if (btnReplayTrip) btnReplayTrip.addEventListener('click', () => {
+    trackingProgress = 0.05;
+    trackingSpeedMultiplier = 1;
+    showToast('Delivery simulation reset to restaurant origin', 'info');
+  });
+
+  const btnSpeedupTrip = document.getElementById('btn-tracking-speedup');
+  if (btnSpeedupTrip) btnSpeedupTrip.addEventListener('click', () => {
+    trackingSpeedMultiplier = trackingSpeedMultiplier === 1 ? 3.5 : 1;
+    btnSpeedupTrip.textContent = trackingSpeedMultiplier > 1 ? '⚡ Standard Speed (1x)' : '⚡ Fast-Forward (3.5x)';
+    showToast(`Simulation velocity set to ${trackingSpeedMultiplier}x`, 'info');
+  });
 
   const btnCopyJwt = document.getElementById('btn-copy-jwt');
   if (btnCopyJwt) {
@@ -1750,4 +1803,223 @@ function showToast(message, type = 'info') {
     toast.style.opacity = '0';
     setTimeout(() => toast.remove(), 300);
   }, 3500);
+}
+
+// ============================================================
+// 9. LIVE GPS MOBILITY TELEMETRY & ROUTE SIMULATION (NEW FEATURE)
+// ============================================================
+let trackingAnimId = null;
+let trackingProgress = 0.15; // 0.0 to 1.0
+let trackingSpeedMultiplier = 1;
+let currentTrackingOrder = null;
+
+// Waypoints representing urban road path from Restaurant (top-left) to Customer (bottom-right)
+const ROUTE_WAYPOINTS = [
+  { x: 90, y: 70, label: "Restaurant (Jubilee Hills)" },
+  { x: 230, y: 70, label: "Road No. 36 Junction" },
+  { x: 230, y: 150, label: "Metro Pillar #1142" },
+  { x: 440, y: 150, label: "Madhapur Main Arterial" },
+  { x: 440, y: 80, label: "Cyber Towers Flyover" },
+  { x: 650, y: 80, label: "Hitec City Circle" },
+  { x: 650, y: 190, label: "Sector 2 Boulevard" },
+  { x: 790, y: 190, label: "Customer (Flat 402)" }
+];
+
+function getPointOnRoute(progress) {
+  const totalSegments = ROUTE_WAYPOINTS.length - 1;
+  const scaled = progress * totalSegments;
+  const segIndex = Math.min(Math.floor(scaled), totalSegments - 1);
+  const segFrac = scaled - segIndex;
+  
+  const p1 = ROUTE_WAYPOINTS[segIndex];
+  const p2 = ROUTE_WAYPOINTS[segIndex + 1];
+  
+  return {
+    x: p1.x + (p2.x - p1.x) * segFrac,
+    y: p1.y + (p2.y - p1.y) * segFrac,
+    angle: Math.atan2(p2.y - p1.y, p2.x - p1.x)
+  };
+}
+
+function openLiveTrackingModal(orderId) {
+  let order = null;
+  if (orderId) {
+    order = state.orders.find(o => o.id == orderId);
+  }
+  if (!order && state.orders.length > 0) {
+    order = state.orders[0];
+  }
+  if (!order) {
+    order = {
+      id: 1001,
+      orderNumber: 'ORD-1001',
+      restaurantName: 'The Royal Biryani & Kebab Palace',
+      status: 'OUT_FOR_DELIVERY',
+      totalAmount: 649.00
+    };
+  }
+  
+  currentTrackingOrder = order;
+  
+  const orderNumEl = document.getElementById('tracking-order-num');
+  if (orderNumEl) orderNumEl.textContent = order.orderNumber || `#ORD-${order.id}`;
+  
+  trackingProgress = 0.15;
+  trackingSpeedMultiplier = 1;
+  
+  openModal('modal-live-tracking');
+  startRouteAnimation();
+}
+
+function closeLiveTrackingModal() {
+  if (trackingAnimId) {
+    cancelAnimationFrame(trackingAnimId);
+    trackingAnimId = null;
+  }
+  closeModal('modal-live-tracking');
+}
+
+function startRouteAnimation() {
+  if (trackingAnimId) cancelAnimationFrame(trackingAnimId);
+  const canvas = document.getElementById('canvas-gps-route');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  
+  function renderFrame() {
+    if (trackingProgress < 1.0) {
+      trackingProgress += 0.001 * trackingSpeedMultiplier;
+      if (trackingProgress > 1.0) trackingProgress = 1.0;
+    }
+    
+    updateTelemetryStats(trackingProgress);
+    drawGpsRouteMap(ctx, canvas.width, canvas.height, trackingProgress);
+    
+    const modalEl = document.getElementById('modal-live-tracking');
+    if (modalEl && modalEl.classList.contains('active')) {
+      trackingAnimId = requestAnimationFrame(renderFrame);
+    }
+  }
+  
+  trackingAnimId = requestAnimationFrame(renderFrame);
+}
+
+function updateTelemetryStats(progress) {
+  const totalDistanceKm = 2.8;
+  const distRemaining = Math.max(0.1, (totalDistanceKm * (1 - progress))).toFixed(1);
+  
+  const baseSpeed = 26;
+  const currentSpeed = (progress >= 1.0 ? 0 : (baseSpeed + Math.sin(Date.now() / 350) * 4)).toFixed(1);
+  
+  const totalMins = 12;
+  const minsRemaining = Math.max(1, Math.round(totalMins * (1 - progress)));
+  
+  const speedEl = document.getElementById('tracking-speed');
+  const distEl = document.getElementById('tracking-dist');
+  const etaEl = document.getElementById('tracking-eta');
+  const progLine = document.getElementById('tracking-progress-line');
+  const statusBadge = document.getElementById('tracking-status-badge');
+  const stepRiderNode = document.getElementById('step-rider-node');
+  const stepDeliveredNode = document.getElementById('step-delivered-node');
+  
+  if (speedEl) speedEl.textContent = `${currentSpeed} km/h`;
+  if (distEl) distEl.textContent = `${distRemaining} km`;
+  if (etaEl) etaEl.textContent = progress >= 1.0 ? 'Arrived!' : `~${minsRemaining} Mins`;
+  if (progLine) progLine.style.width = `${Math.min(100, Math.round(progress * 100))}%`;
+  
+  if (progress >= 1.0) {
+    if (statusBadge) {
+      statusBadge.textContent = '🌟 DELIVERED';
+      statusBadge.style.color = '#16a34a';
+    }
+    if (stepDeliveredNode) {
+      stepDeliveredNode.style.background = '#10b981';
+      stepDeliveredNode.style.color = '#fff';
+    }
+  } else {
+    if (statusBadge) {
+      statusBadge.textContent = '🛵 IN TRANSIT';
+      statusBadge.style.color = '#d97706';
+    }
+  }
+}
+
+function drawGpsRouteMap(ctx, w, h, progress) {
+  ctx.fillStyle = '#0f172a';
+  ctx.fillRect(0, 0, w, h);
+  
+  ctx.strokeStyle = 'rgba(51, 65, 85, 0.35)';
+  ctx.lineWidth = 1;
+  for (let x = 0; x < w; x += 45) {
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, h);
+    ctx.stroke();
+  }
+  for (let y = 0; y < h; y += 45) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(w, y);
+    ctx.stroke();
+  }
+  
+  ctx.strokeStyle = '#334155';
+  ctx.lineWidth = 10;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  ROUTE_WAYPOINTS.forEach((pt, i) => {
+    if (i === 0) ctx.moveTo(pt.x, pt.y);
+    else ctx.lineTo(pt.x, pt.y);
+  });
+  ctx.stroke();
+  
+  const currentPos = getPointOnRoute(progress);
+  ctx.strokeStyle = '#10b981';
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.moveTo(ROUTE_WAYPOINTS[0].x, ROUTE_WAYPOINTS[0].y);
+  
+  const totalSegments = ROUTE_WAYPOINTS.length - 1;
+  const currentSeg = Math.min(Math.floor(progress * totalSegments), totalSegments - 1);
+  for (let i = 1; i <= currentSeg; i++) {
+    ctx.lineTo(ROUTE_WAYPOINTS[i].x, ROUTE_WAYPOINTS[i].y);
+  }
+  ctx.lineTo(currentPos.x, currentPos.y);
+  ctx.stroke();
+  
+  ROUTE_WAYPOINTS.forEach((pt, idx) => {
+    const isOrigin = idx === 0;
+    const isDest = idx === ROUTE_WAYPOINTS.length - 1;
+    
+    ctx.fillStyle = isOrigin ? '#ea580c' : (isDest ? '#10b981' : '#64748b');
+    ctx.beginPath();
+    ctx.arc(pt.x, pt.y, isOrigin || isDest ? 8 : 3.5, 0, Math.PI * 2);
+    ctx.fill();
+    
+    if (isOrigin) {
+      ctx.fillStyle = '#fdba74';
+      ctx.font = 'bold 11px sans-serif';
+      ctx.fillText('🏛️ Kitchen (Origin)', pt.x - 25, pt.y - 14);
+    } else if (isDest) {
+      ctx.fillStyle = '#86efac';
+      ctx.font = 'bold 11px sans-serif';
+      ctx.fillText('🏠 Customer (Destination)', pt.x - 70, pt.y + 24);
+    }
+  });
+  
+  const pulseRadius = 14 + (Math.sin(Date.now() / 140) * 6);
+  ctx.strokeStyle = 'rgba(56, 189, 248, 0.7)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(currentPos.x, currentPos.y, pulseRadius, 0, Math.PI * 2);
+  ctx.stroke();
+  
+  ctx.fillStyle = '#38bdf8';
+  ctx.beginPath();
+  ctx.arc(currentPos.x, currentPos.y, 10, 0, Math.PI * 2);
+  ctx.fill();
+  
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 10px sans-serif';
+  ctx.fillText('🛵 Rider (Ramesh)', currentPos.x - 24, currentPos.y - 15);
 }
