@@ -49,6 +49,7 @@ public class JwtGatewayFilter implements GlobalFilter, Ordered {
     private static final List<String> OPEN_ENDPOINTS = List.of(
             "/api/auth/login",
             "/api/auth/register",
+            "/api/auth/forgot-password",
             "/actuator"
     );
 

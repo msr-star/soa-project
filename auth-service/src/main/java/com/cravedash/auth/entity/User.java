@@ -24,6 +24,9 @@ public class User {
     @Column(nullable = false, length = 30)
     private Role role;
 
+    @Column(name = "password_hint", length = 100)
+    private String passwordHint;
+
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
 
@@ -83,6 +86,14 @@ public class User {
 
     public void setRole(Role role) {
         this.role = role;
+    }
+
+    public String getPasswordHint() {
+        return passwordHint;
+    }
+
+    public void setPasswordHint(String passwordHint) {
+        this.passwordHint = passwordHint;
     }
 
     public LocalDateTime getCreatedAt() {

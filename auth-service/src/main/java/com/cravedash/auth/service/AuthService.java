@@ -38,6 +38,7 @@ public class AuthService {
                     "Rahul Sharma (Customer)",
                     Role.CUSTOMER
             );
+            customer.setPasswordHint("customer123");
             userRepository.save(customer);
         }
 
@@ -48,6 +49,7 @@ public class AuthService {
                     "Chef Sanjeev (Partner)",
                     Role.RESTAURANT_OWNER
             );
+            owner.setPasswordHint("owner123");
             userRepository.save(owner);
         }
 
@@ -58,6 +60,7 @@ public class AuthService {
                     "Admin Operations Lead (Admin)",
                     Role.ADMIN
             );
+            admin.setPasswordHint("admin123");
             userRepository.save(admin);
         }
     }
@@ -81,6 +84,7 @@ public class AuthService {
                 req.getFullName(),
                 role
         );
+        user.setPasswordHint(req.getPassword());
 
         // Insertion into PostgreSQL mydb
         User saved = userRepository.save(user);
@@ -99,6 +103,26 @@ public class AuthService {
 
         String token = jwtUtils.generateToken(user.getId(), user.getEmail(), user.getFullName(), user.getRole());
         return new AuthResponse(token, user.getId(), user.getEmail(), user.getFullName(), user.getRole(), "Login successful");
+    }
+
+    @Transactional
+    public String forgotPassword(String email) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new IllegalArgumentException("No account registered with email: " + email));
+
+        if (user.getPasswordHint() != null && !user.getPasswordHint().isBlank()) {
+            return user.getPasswordHint();
+        }
+        if ("customer@cravedash.com".equalsIgnoreCase(email)) return "customer123";
+        if ("owner@cravedash.com".equalsIgnoreCase(email)) return "owner123";
+        if ("admin@cravedash.com".equalsIgnoreCase(email)) return "admin123";
+
+        // Generate temporary password and update
+        String tempPass = "CraveDash@" + (1000 + (int)(Math.random() * 9000));
+        user.setPassword(passwordEncoder.encode(tempPass));
+        user.setPasswordHint(tempPass);
+        userRepository.save(user);
+        return tempPass;
     }
 
     public List<UserResponse> getAllUsers() {

@@ -76,5 +76,5 @@ echo  Opening Eureka Dashboard and Web Portal...
 echo ===============================================================================
 timeout /t 3 /nobreak >nul
 start http://localhost:8761
-start index.html
+start frontend\index.html
 pause

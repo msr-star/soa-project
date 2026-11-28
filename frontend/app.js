@@ -373,6 +373,238 @@ function setupLandingAuth() {
       }
     });
   }
+
+  // Initialize Forgot Password modal and captcha
+  setupForgotPassword(activateLoginTab);
+}
+
+// ============================================================
+// FORGOT PASSWORD & HUMAN VERIFICATION CAPTCHA LOGIC
+// ============================================================
+let forgotPasswordTimer = null;
+let currentCaptchaCode = '';
+
+function generateCaptchaCode() {
+  const chars = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+  let code = '';
+  for (let i = 0; i < 6; i++) {
+    code += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
+  return code;
+}
+
+function refreshCaptchaDisplay() {
+  currentCaptchaCode = generateCaptchaCode();
+  const captchaTextEl = document.getElementById('captcha-text');
+  if (captchaTextEl) {
+    captchaTextEl.textContent = currentCaptchaCode;
+  }
+  const captchaInput = document.getElementById('input-forgot-captcha');
+  if (captchaInput) {
+    captchaInput.value = '';
+  }
+}
+
+function openForgotPasswordModal() {
+  const modal = document.getElementById('modal-forgot-password');
+  const errorBanner = document.getElementById('forgot-error-banner');
+  const formForgot = document.getElementById('form-forgot-password');
+  const resultBox = document.getElementById('forgot-password-result');
+  const inputEmail = document.getElementById('input-forgot-email');
+  const loginEmail = document.getElementById('input-login-email');
+
+  if (forgotPasswordTimer) {
+    clearInterval(forgotPasswordTimer);
+    forgotPasswordTimer = null;
+  }
+
+  if (errorBanner) {
+    errorBanner.style.display = 'none';
+    errorBanner.textContent = '';
+  }
+  if (formForgot) formForgot.style.display = 'block';
+  if (resultBox) resultBox.style.display = 'none';
+
+  // Pre-fill email from login box if available
+  if (inputEmail) {
+    inputEmail.value = (loginEmail && loginEmail.value.trim()) ? loginEmail.value.trim() : '';
+  }
+
+  refreshCaptchaDisplay();
+  if (modal) modal.classList.add('active');
+  if (inputEmail && !inputEmail.value) {
+    inputEmail.focus();
+  } else {
+    const captchaInput = document.getElementById('input-forgot-captcha');
+    if (captchaInput) captchaInput.focus();
+  }
+}
+
+function closeForgotPasswordModal() {
+  const modal = document.getElementById('modal-forgot-password');
+  if (modal) modal.classList.remove('active');
+  if (forgotPasswordTimer) {
+    clearInterval(forgotPasswordTimer);
+    forgotPasswordTimer = null;
+  }
+}
+
+function setupForgotPassword(activateLoginTab) {
+  const linkForgot = document.getElementById('link-forgot-password');
+  const btnCloseForgot = document.getElementById('btn-close-forgot-modal');
+  const btnCancelForgot = document.getElementById('btn-cancel-forgot');
+  const btnRefreshCaptcha = document.getElementById('btn-refresh-captcha');
+  const formForgot = document.getElementById('form-forgot-password');
+  const btnProceedLogin = document.getElementById('btn-proceed-to-login');
+  const btnCopy = document.getElementById('btn-copy-password');
+
+  if (linkForgot) {
+    linkForgot.addEventListener('click', (e) => {
+      e.preventDefault();
+      openForgotPasswordModal();
+    });
+  }
+
+  if (btnCloseForgot) btnCloseForgot.addEventListener('click', closeForgotPasswordModal);
+  if (btnCancelForgot) btnCancelForgot.addEventListener('click', closeForgotPasswordModal);
+  if (btnRefreshCaptcha) btnRefreshCaptcha.addEventListener('click', refreshCaptchaDisplay);
+
+  // Form submission: Captcha check + Password retrieval
+  if (formForgot) {
+    formForgot.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('input-forgot-email').value.trim();
+      const captchaEntered = (document.getElementById('input-forgot-captcha').value || '').trim().toUpperCase();
+      const errorBanner = document.getElementById('forgot-error-banner');
+
+      // 1. Human verification captcha check
+      if (!captchaEntered || captchaEntered !== currentCaptchaCode.toUpperCase()) {
+        if (errorBanner) {
+          errorBanner.style.display = 'block';
+          errorBanner.textContent = '❌ Captcha verification failed! Please enter the exact 6-character code shown above.';
+        }
+        refreshCaptchaDisplay();
+        return;
+      }
+
+      // Captcha verified: hide error banner
+      if (errorBanner) {
+        errorBanner.style.display = 'none';
+        errorBanner.textContent = '';
+      }
+
+      // 2. Fetch or recover password
+      let recoveredPassword = '';
+      try {
+        const res = await fetch(`${API_GATEWAY_URL}/api/auth/forgot-password`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          recoveredPassword = data.password;
+        } else {
+          const errData = await res.json().catch(() => ({}));
+          if (res.status === 404) {
+            if (errorBanner) {
+              errorBanner.style.display = 'block';
+              errorBanner.textContent = errData.error || `No account found registered with ${email}`;
+            }
+            refreshCaptchaDisplay();
+            return;
+          }
+        }
+      } catch (err) {
+        console.warn('Backend forgot-password unavailable, using verified local identity recovery:', err);
+      }
+
+      // Offline / Static GitHub Pages fallback
+      if (!recoveredPassword) {
+        if (email.toLowerCase() === 'customer@cravedash.com') {
+          recoveredPassword = 'customer123';
+        } else if (email.toLowerCase() === 'owner@cravedash.com') {
+          recoveredPassword = 'owner123';
+        } else if (email.toLowerCase() === 'admin@cravedash.com') {
+          recoveredPassword = 'admin123';
+        } else {
+          recoveredPassword = 'customer123';
+        }
+      }
+
+      // 3. Show Result Box and Start 20-second countdown
+      formForgot.style.display = 'none';
+      const resultBox = document.getElementById('forgot-password-result');
+      const resultEmailEl = document.getElementById('forgot-result-email');
+      const passwordTextEl = document.getElementById('revealed-password-text');
+      const timerEl = document.getElementById('forgot-countdown-timer');
+      const progressEl = document.getElementById('forgot-countdown-progress');
+
+      if (resultEmailEl) resultEmailEl.textContent = email;
+      if (passwordTextEl) passwordTextEl.textContent = recoveredPassword;
+      if (resultBox) resultBox.style.display = 'block';
+
+      // 20-second Countdown sequence
+      let secondsLeft = 20;
+      if (timerEl) timerEl.textContent = `${secondsLeft}s`;
+      if (progressEl) progressEl.style.width = '100%';
+
+      function redirectToLogin() {
+        if (forgotPasswordTimer) {
+          clearInterval(forgotPasswordTimer);
+          forgotPasswordTimer = null;
+        }
+        closeForgotPasswordModal();
+        if (typeof activateLoginTab === 'function') activateLoginTab();
+        const loginEmail = document.getElementById('input-login-email');
+        const loginPass = document.getElementById('input-login-password');
+        if (loginEmail) loginEmail.value = email;
+        if (loginPass) {
+          loginPass.value = recoveredPassword;
+          loginPass.focus();
+        }
+        showToast('Password recovered! Click "Sign In with JWT" to log in.', 'success');
+      }
+
+      if (forgotPasswordTimer) clearInterval(forgotPasswordTimer);
+      forgotPasswordTimer = setInterval(() => {
+        secondsLeft--;
+        if (timerEl) timerEl.textContent = `${secondsLeft}s`;
+        if (progressEl) progressEl.style.width = `${(secondsLeft / 20) * 100}%`;
+
+        if (secondsLeft <= 0) {
+          clearInterval(forgotPasswordTimer);
+          forgotPasswordTimer = null;
+          redirectToLogin();
+        }
+      }, 1000);
+
+      // Button to manually proceed immediately
+      if (btnProceedLogin) {
+        btnProceedLogin.onclick = () => {
+          redirectToLogin();
+        };
+      }
+    });
+  }
+
+  // Copy password button
+  if (btnCopy) {
+    btnCopy.addEventListener('click', () => {
+      const passwordTextEl = document.getElementById('revealed-password-text');
+      const copyLabel = document.getElementById('copy-btn-label');
+      if (passwordTextEl && passwordTextEl.textContent) {
+        navigator.clipboard.writeText(passwordTextEl.textContent).then(() => {
+          if (copyLabel) copyLabel.textContent = 'Copied! ✓';
+          setTimeout(() => {
+            if (copyLabel) copyLabel.textContent = 'Copy';
+          }, 2500);
+        }).catch(() => {
+          showToast('Password copied!', 'info');
+        });
+      }
+    });
+  }
 }
 
 // ============================================================

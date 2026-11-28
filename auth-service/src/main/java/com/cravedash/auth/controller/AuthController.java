@@ -51,6 +51,27 @@ public class AuthController {
         }
     }
 
+    @PostMapping("/forgot-password")
+    public ResponseEntity<?> forgotPassword(@RequestBody Map<String, String> request) {
+        String email = request.get("email");
+        if (email == null || email.trim().isEmpty()) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Email address is required"));
+        }
+        try {
+            String recoveredPassword = authService.forgotPassword(email.trim());
+            Map<String, Object> resp = new HashMap<>();
+            resp.put("success", true);
+            resp.put("email", email.trim());
+            resp.put("password", recoveredPassword);
+            resp.put("message", "Password recovered successfully");
+            return ResponseEntity.ok(resp);
+        } catch (IllegalArgumentException e) {
+            Map<String, String> err = new HashMap<>();
+            err.put("error", e.getMessage());
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(err);
+        }
+    }
+
     @GetMapping("/validate")
     public ResponseEntity<?> validateToken(@RequestHeader(value = "Authorization", required = false) String authHeader) {
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
