@@ -31,20 +31,45 @@ async function detectGatewayPort() {
   return API_GATEWAY_URL;
 }
 
-// Verified Pexels Food Photos (Fast & Reliable CDN)
+// Verified High-Speed Indian Food Photos (Direct Unsplash Food CDN)
+const FOOD_PHOTOS = {
+  // Restaurant 1: Biryani & North Indian
+  biryani1: "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=500&auto=format&fit=crop&q=80", // Chicken Dum Biryani
+  paneer: "https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?w=500&auto=format&fit=crop&q=80",  // Paneer Butter Masala
+  kebab: "https://images.unsplash.com/photo-1599488615731-7e5c2823ff28?w=500&auto=format&fit=crop&q=80",   // Chicken Tikka Kebab
+  naan: "https://images.unsplash.com/photo-1626074353765-517a681e40be?w=500&auto=format&fit=crop&q=80",    // Butter Naan
+  gulabJamun: "https://images.unsplash.com/photo-1605197148560-eb05eec077c5?w=500&auto=format&fit=crop&q=80", // Gulab Jamun
+
+  // Restaurant 2: South Indian Tiffins
+  dosa: "https://images.unsplash.com/photo-1668236543090-82eba5ee5976?w=500&auto=format&fit=crop&q=80",    // Masala Dosa
+  idli: "https://images.unsplash.com/photo-1589301760014-d929f3979dbc?w=500&auto=format&fit=crop&q=80",    // Idli Vada Sambar
+  samosa: "https://images.unsplash.com/photo-1601050690597-df0568f70950?w=500&auto=format&fit=crop&q=80",  // Samosa
+  poori: "https://images.unsplash.com/photo-1626777552726-4a6b54c97e46?w=500&auto=format&fit=crop&q=80",   // Poori Bhaji
+  coffee: "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?w=500&auto=format&fit=crop&q=80",  // Filter Coffee
+
+  // Restaurant 3: Punjabi Dhaba Curries
+  butterChicken: "https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?w=500&auto=format&fit=crop&q=80", // Butter Chicken
+  dalMakhani: "https://images.unsplash.com/photo-1546833999-b9f581a1996d?w=500&auto=format&fit=crop&q=80", // Dal Makhani
+  kadaiPaneer: "https://images.unsplash.com/photo-1546833998-877b37c2e5c6?w=500&auto=format&fit=crop&q=80", // Kadai Paneer
+  roti: "https://images.unsplash.com/photo-1601050690117-94f5f6fa8bd7?w=500&auto=format&fit=crop&q=80",    // Tandoori Roti
+  lassi: "https://images.unsplash.com/photo-1571091718767-18b5b1457add?w=500&auto=format&fit=crop&q=80",   // Sweet Lassi
+
+  // Restaurant Covers
+  restaurant1: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=800&auto=format&fit=crop&q=80", // Grand Bawarchi
+  restaurant2: "https://images.unsplash.com/photo-1552611052-33e04de081de?w=800&auto=format&fit=crop&q=80", // Udupi Tiffins
+  restaurant3: "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=800&auto=format&fit=crop&q=80"  // Punjabi Dhaba
+};
+
+// Aliases for backwards compatibility with existing UI mappings
 const PEXELS_PHOTOS = {
-  biryani1: "https://images.pexels.com/photos/7394819/pexels-photo-7394819.jpeg?auto=compress&cs=tinysrgb&w=600",
-  biryani2: "https://images.pexels.com/photos/3926124/pexels-photo-3926124.jpeg?auto=compress&cs=tinysrgb&w=600",
-  kebab: "https://images.pexels.com/photos/2233729/pexels-photo-2233729.jpeg?auto=compress&cs=tinysrgb&w=600",
-  dessert1: "https://images.pexels.com/photos/3026808/pexels-photo-3026808.jpeg?auto=compress&cs=tinysrgb&w=600",
-  pizza: "https://images.pexels.com/photos/825661/pexels-photo-825661.jpeg?auto=compress&cs=tinysrgb&w=600",
-  pasta: "https://images.pexels.com/photos/1437267/pexels-photo-1437267.jpeg?auto=compress&cs=tinysrgb&w=600",
-  tiramisu: "https://images.pexels.com/photos/140831/pexels-photo-140831.jpeg?auto=compress&cs=tinysrgb&w=600",
-  salad: "https://images.pexels.com/photos/1640770/pexels-photo-1640770.jpeg?auto=compress&cs=tinysrgb&w=600",
-  bowl: "https://images.pexels.com/photos/2338407/pexels-photo-2338407.jpeg?auto=compress&cs=tinysrgb&w=600",
-  restaurant1: "https://images.pexels.com/photos/1624487/pexels-photo-1624487.jpeg?auto=compress&cs=tinysrgb&w=800",
-  restaurant2: "https://images.pexels.com/photos/1279330/pexels-photo-1279330.jpeg?auto=compress&cs=tinysrgb&w=800",
-  restaurant3: "https://images.pexels.com/photos/1640777/pexels-photo-1640777.jpeg?auto=compress&cs=tinysrgb&w=800"
+  ...FOOD_PHOTOS,
+  biryani2: FOOD_PHOTOS.paneer,
+  dessert1: FOOD_PHOTOS.gulabJamun,
+  pizza: FOOD_PHOTOS.dosa,
+  pasta: FOOD_PHOTOS.idli,
+  tiramisu: FOOD_PHOTOS.coffee,
+  salad: FOOD_PHOTOS.dalMakhani,
+  bowl: FOOD_PHOTOS.butterChicken
 };
 
 // Service Ports for Direct Health Pinging (Dynamically built with API_GATEWAY_URL)
@@ -695,29 +720,29 @@ async function loadRestaurants() {
     state.restaurants = [
       {
         id: 1,
-        name: "The Royal Biryani & Kebab Palace",
-        cuisine: "Hyderabadi, Mughlai, Indian",
-        address: "Plot 42, Jubilee Hills, Sector 5",
+        name: "Bawarchi Biryani & Kebab Palace",
+        cuisine: "Hyderabadi Biryani & North Indian",
+        address: "Plot 42, Main Road, Sector 5",
         rating: 4.8,
-        imageUrl: PEXELS_PHOTOS.restaurant1,
+        imageUrl: FOOD_PHOTOS.restaurant1,
         isOpen: true
       },
       {
         id: 2,
-        name: "Artisanal Pasta & Woodfired Crust",
-        cuisine: "Italian, Neapolitan, Gourmet",
-        address: "12 Gourmet Boulevard, High Street",
+        name: "Sri Krishna Udupi Dosa & Tiffins",
+        cuisine: "South Indian Tiffins & Breakfast",
+        address: "12 Temple Street, Near Station",
         rating: 4.7,
-        imageUrl: PEXELS_PHOTOS.restaurant2,
+        imageUrl: FOOD_PHOTOS.restaurant2,
         isOpen: true
       },
       {
         id: 3,
-        name: "Green Harvest Bowls & Grills",
-        cuisine: "Healthy, Mediterranean, Fresh",
-        address: "8 Eco Plaza, Tech Boulevard",
+        name: "Punjabi Dhaba & Curry House",
+        cuisine: "Authentic North Indian & Tandoor",
+        address: "8 Highway Cross, Green Avenue",
         rating: 4.9,
-        imageUrl: PEXELS_PHOTOS.restaurant3,
+        imageUrl: FOOD_PHOTOS.restaurant3,
         isOpen: true
       }
     ];
@@ -738,8 +763,8 @@ function renderRestaurants() {
     <div class="restaurant-card ${state.activeRestaurant && state.activeRestaurant.id === r.id ? 'active' : ''}" 
          onclick="selectRestaurant(${r.id})">
       <div class="rest-img-wrapper">
-        <img class="rest-img" src="${r.imageUrl || PEXELS_PHOTOS.restaurant1}" alt="${r.name}" 
-             onerror="this.src='${PEXELS_PHOTOS.restaurant1}'" />
+        <img class="rest-img" src="${r.imageUrl || FOOD_PHOTOS.restaurant1}" alt="${r.name}" 
+             onerror="this.src='${FOOD_PHOTOS.restaurant1}'" />
         <div class="rest-rating-pill">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="#f59e0b" stroke="#f59e0b"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
           ${r.rating}
@@ -785,21 +810,27 @@ async function loadMenuItems(restaurantId) {
   } catch (err) {
     if (restaurantId === 1) {
       state.menuItems = [
-        { id: 101, restaurantId: 1, name: "Dum Pukht Mutton Biryani", description: "Fragrant aged basmati rice cooked on slow flame with tender mutton & saffron", price: 380.00, category: "Biryani", isVeg: false, isAvailable: true, imageUrl: PEXELS_PHOTOS.biryani1 },
-        { id: 102, restaurantId: 1, name: "Shahi Paneer Tikka Biryani", description: "Charcoal smoked paneer cubes layered with spiced aromatic saffron rice", price: 290.00, category: "Biryani", isVeg: true, isAvailable: true, imageUrl: PEXELS_PHOTOS.biryani2 },
-        { id: 103, restaurantId: 1, name: "Galouti Kebab Melt", description: "Mouth-melting minced lamb kebabs served with mint yogurt relish", price: 320.00, category: "Starters", isVeg: false, isAvailable: true, imageUrl: PEXELS_PHOTOS.kebab },
-        { id: 104, restaurantId: 1, name: "Royal Zafrani Firni", description: "Traditional chilled ground rice pudding infused with saffron and pistachios", price: 140.00, category: "Desserts", isVeg: true, isAvailable: true, imageUrl: PEXELS_PHOTOS.dessert1 }
+        { id: 101, restaurantId: 1, name: "Hyderabadi Chicken Dum Biryani", description: "Aromatic basmati rice cooked with tender spiced chicken pieces and saffron", price: 240.00, category: "Biryani", isVeg: false, isAvailable: true, imageUrl: FOOD_PHOTOS.biryani1 },
+        { id: 102, restaurantId: 1, name: "Paneer Butter Masala", description: "Soft cottage cheese cubes simmered in rich creamy butter tomato gravy", price: 180.00, category: "Curries", isVeg: true, isAvailable: true, imageUrl: FOOD_PHOTOS.paneer },
+        { id: 103, restaurantId: 1, name: "Tandoori Chicken Tikka", description: "Juicy chicken chunks marinated in spiced yogurt and grilled in tandoor", price: 220.00, category: "Starters", isVeg: false, isAvailable: true, imageUrl: FOOD_PHOTOS.kebab },
+        { id: 104, restaurantId: 1, name: "Garlic Butter Naan", description: "Fresh tandoor-baked flatbread topped with minced garlic and melted butter", price: 40.00, category: "Breads", isVeg: true, isAvailable: true, imageUrl: FOOD_PHOTOS.naan },
+        { id: 105, restaurantId: 1, name: "Gulab Jamun (2 Pcs)", description: "Warm golden milk dumplings soaked in cardamom sugar syrup", price: 60.00, category: "Desserts", isVeg: true, isAvailable: true, imageUrl: FOOD_PHOTOS.gulabJamun }
       ];
     } else if (restaurantId === 2) {
       state.menuItems = [
-        { id: 201, restaurantId: 2, name: "Burrata Truffle Margherita", description: "San Marzano tomatoes, buffalo burrata, fresh basil, and white truffle drizzle", price: 490.00, category: "Pizza", isVeg: true, isAvailable: true, imageUrl: PEXELS_PHOTOS.pizza },
-        { id: 202, restaurantId: 2, name: "Handmade Tagliatelle Carbonara", description: "Egg-yolk silky sauce, smoked pancetta crisp, and aged pecorino", price: 440.00, category: "Pasta", isVeg: false, isAvailable: true, imageUrl: PEXELS_PHOTOS.pasta },
-        { id: 203, restaurantId: 2, name: "Classic Espresso Tiramisu", description: "Savoiardi ladyfingers soaked in dark roast espresso with mascarpone velvet", price: 220.00, category: "Desserts", isVeg: true, isAvailable: true, imageUrl: PEXELS_PHOTOS.tiramisu }
+        { id: 201, restaurantId: 2, name: "Crispy Masala Dosa", description: "Crispy golden fermented crepe filled with spiced potato masala and coconut chutney", price: 80.00, category: "Tiffins", isVeg: true, isAvailable: true, imageUrl: FOOD_PHOTOS.dosa },
+        { id: 202, restaurantId: 2, name: "Steamed Idli & Vada Combo", description: "Fluffy steamed rice cakes and crispy lentil donuts served with piping hot sambar", price: 60.00, category: "Tiffins", isVeg: true, isAvailable: true, imageUrl: FOOD_PHOTOS.idli },
+        { id: 203, restaurantId: 2, name: "Crispy Punjabi Samosa (2 Pcs)", description: "Golden flaky pastry stuffed with spiced potato, cumin and green peas", price: 30.00, category: "Snacks", isVeg: true, isAvailable: true, imageUrl: FOOD_PHOTOS.samosa },
+        { id: 204, restaurantId: 2, name: "Poori Masala Bhaji", description: "Puffed deep-fried bread served with rich spiced potato curry", price: 70.00, category: "Tiffins", isVeg: true, isAvailable: true, imageUrl: FOOD_PHOTOS.poori },
+        { id: 205, restaurantId: 2, name: "South Indian Filter Coffee", description: "Traditional strong aromatic chicory-blended frothed hot milk coffee", price: 35.00, category: "Beverages", isVeg: true, isAvailable: true, imageUrl: FOOD_PHOTOS.coffee }
       ];
     } else {
       state.menuItems = [
-        { id: 301, restaurantId: 3, name: "Mediterranean Avocado Crunch Bowl", description: "Fresh avocado, chickpeas, quinoa, cucumber, cherry tomatoes, and tahini lemon dressing", price: 340.00, category: "Salads", isVeg: true, isAvailable: true, imageUrl: PEXELS_PHOTOS.salad },
-        { id: 302, restaurantId: 3, name: "Grilled Citrus Herb Chicken Bowl", description: "Flame-grilled chicken breast, wild rice, roasted bell peppers, and feta crumble", price: 390.00, category: "Bowls", isVeg: false, isAvailable: true, imageUrl: PEXELS_PHOTOS.bowl }
+        { id: 301, restaurantId: 3, name: "Authentic Butter Chicken", description: "Tandoori chicken pieces tossed in velvet makhani gravy with fenugreek", price: 260.00, category: "Curries", isVeg: false, isAvailable: true, imageUrl: FOOD_PHOTOS.butterChicken },
+        { id: 302, restaurantId: 3, name: "Dal Makhani", description: "Slow-cooked black lentils and kidney beans simmered overnight with butter and fresh cream", price: 160.00, category: "Curries", isVeg: true, isAvailable: true, imageUrl: FOOD_PHOTOS.dalMakhani },
+        { id: 303, restaurantId: 3, name: "Kadai Paneer", description: "Cottage cheese tossed with bell peppers, onions, and freshly ground kadai spices", price: 190.00, category: "Curries", isVeg: true, isAvailable: true, imageUrl: FOOD_PHOTOS.kadaiPaneer },
+        { id: 304, restaurantId: 3, name: "Tandoori Roti (2 Pcs)", description: "Whole wheat unleavened flatbread baked in traditional clay tandoor", price: 20.00, category: "Breads", isVeg: true, isAvailable: true, imageUrl: FOOD_PHOTOS.roti },
+        { id: 305, restaurantId: 3, name: "Sweet Punjabi Lassi", description: "Thick, creamy chilled yogurt beverage topped with cardamom and malai", price: 50.00, category: "Beverages", isVeg: true, isAvailable: true, imageUrl: FOOD_PHOTOS.lassi }
       ];
     }
   }
@@ -1584,6 +1615,9 @@ function setupModals() {
   const btnLiveFleet = document.getElementById('btn-live-fleet-tracker');
   if (btnLiveFleet) btnLiveFleet.addEventListener('click', () => openLiveTrackingModal());
 
+  const btnLandingFleet = document.getElementById('btn-landing-live-tracker');
+  if (btnLandingFleet) btnLandingFleet.addEventListener('click', () => openLiveTrackingModal());
+
   const btnCloseTrackingModal = document.getElementById('btn-close-tracking-modal');
   if (btnCloseTrackingModal) btnCloseTrackingModal.addEventListener('click', () => closeLiveTrackingModal());
 
@@ -1594,13 +1628,13 @@ function setupModals() {
   if (btnReplayTrip) btnReplayTrip.addEventListener('click', () => {
     trackingProgress = 0.05;
     trackingSpeedMultiplier = 1;
-    showToast('Delivery simulation reset to restaurant origin', 'info');
+    showToast('Delivery simulation reset to kitchen origin', 'info');
   });
 
   const btnSpeedupTrip = document.getElementById('btn-tracking-speedup');
   if (btnSpeedupTrip) btnSpeedupTrip.addEventListener('click', () => {
-    trackingSpeedMultiplier = trackingSpeedMultiplier === 1 ? 3.5 : 1;
-    btnSpeedupTrip.textContent = trackingSpeedMultiplier > 1 ? '⚡ Standard Speed (1x)' : '⚡ Fast-Forward (3.5x)';
+    trackingSpeedMultiplier = trackingSpeedMultiplier === 1 ? 3 : 1;
+    btnSpeedupTrip.textContent = trackingSpeedMultiplier > 1 ? '⚡ Standard Speed (1x)' : '⚡ Fast-Forward (3x)';
     showToast(`Simulation velocity set to ${trackingSpeedMultiplier}x`, 'info');
   });
 
@@ -1880,14 +1914,24 @@ function closeLiveTrackingModal() {
 }
 
 function startRouteAnimation() {
-  if (trackingAnimId) cancelAnimationFrame(trackingAnimId);
+  if (trackingAnimId) {
+    cancelAnimationFrame(trackingAnimId);
+    trackingAnimId = null;
+  }
   const canvas = document.getElementById('canvas-gps-route');
   if (!canvas) return;
   const ctx = canvas.getContext('2d');
   
+  // Set real canvas pixel width matching its container
+  const containerW = canvas.parentElement ? canvas.parentElement.clientWidth : 850;
+  if (containerW > 300) {
+    canvas.width = containerW;
+    canvas.height = 250;
+  }
+  
   function renderFrame() {
     if (trackingProgress < 1.0) {
-      trackingProgress += 0.001 * trackingSpeedMultiplier;
+      trackingProgress += 0.0016 * trackingSpeedMultiplier;
       if (trackingProgress > 1.0) trackingProgress = 1.0;
     }
     
@@ -1895,7 +1939,8 @@ function startRouteAnimation() {
     drawGpsRouteMap(ctx, canvas.width, canvas.height, trackingProgress);
     
     const modalEl = document.getElementById('modal-live-tracking');
-    if (modalEl && modalEl.classList.contains('active')) {
+    // Checks both 'open' and 'active' so animation runs continuously
+    if (modalEl && (modalEl.classList.contains('open') || modalEl.classList.contains('active'))) {
       trackingAnimId = requestAnimationFrame(renderFrame);
     }
   }
@@ -1908,7 +1953,7 @@ function updateTelemetryStats(progress) {
   const distRemaining = Math.max(0.1, (totalDistanceKm * (1 - progress))).toFixed(1);
   
   const baseSpeed = 26;
-  const currentSpeed = (progress >= 1.0 ? 0 : (baseSpeed + Math.sin(Date.now() / 350) * 4)).toFixed(1);
+  const currentSpeed = (progress >= 1.0 ? 0 : (baseSpeed + Math.sin(Date.now() / 300) * 4)).toFixed(1);
   
   const totalMins = 12;
   const minsRemaining = Math.max(1, Math.round(totalMins * (1 - progress)));
@@ -1947,6 +1992,7 @@ function drawGpsRouteMap(ctx, w, h, progress) {
   ctx.fillStyle = '#0f172a';
   ctx.fillRect(0, 0, w, h);
   
+  // Subtle urban grid lines
   ctx.strokeStyle = 'rgba(51, 65, 85, 0.35)';
   ctx.lineWidth = 1;
   for (let x = 0; x < w; x += 45) {
@@ -1962,64 +2008,87 @@ function drawGpsRouteMap(ctx, w, h, progress) {
     ctx.stroke();
   }
   
+  // Proportional scaling of waypoints based on current canvas dimensions
+  const baseW = 850;
+  const baseH = 250;
+  const scaleX = w / baseW;
+  const scaleY = h / baseH;
+  const pts = ROUTE_WAYPOINTS.map(p => ({
+    x: p.x * scaleX,
+    y: p.y * scaleY,
+    label: p.label
+  }));
+
+  // Draw Base Urban Road Path
   ctx.strokeStyle = '#334155';
-  ctx.lineWidth = 10;
+  ctx.lineWidth = 12;
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
   ctx.beginPath();
-  ROUTE_WAYPOINTS.forEach((pt, i) => {
+  pts.forEach((pt, i) => {
     if (i === 0) ctx.moveTo(pt.x, pt.y);
     else ctx.lineTo(pt.x, pt.y);
   });
   ctx.stroke();
   
-  const currentPos = getPointOnRoute(progress);
+  // Calculate current rider coordinates along waypoints
+  const totalSegments = pts.length - 1;
+  const scaled = progress * totalSegments;
+  const segIndex = Math.min(Math.floor(scaled), totalSegments - 1);
+  const segFrac = scaled - segIndex;
+  const p1 = pts[segIndex];
+  const p2 = pts[segIndex + 1];
+  const curX = p1.x + (p2.x - p1.x) * segFrac;
+  const curY = p1.y + (p2.y - p1.y) * segFrac;
+
+  // Draw Traveled Route (Glowing Emerald Line)
   ctx.strokeStyle = '#10b981';
-  ctx.lineWidth = 5;
+  ctx.lineWidth = 6;
   ctx.beginPath();
-  ctx.moveTo(ROUTE_WAYPOINTS[0].x, ROUTE_WAYPOINTS[0].y);
-  
-  const totalSegments = ROUTE_WAYPOINTS.length - 1;
-  const currentSeg = Math.min(Math.floor(progress * totalSegments), totalSegments - 1);
-  for (let i = 1; i <= currentSeg; i++) {
-    ctx.lineTo(ROUTE_WAYPOINTS[i].x, ROUTE_WAYPOINTS[i].y);
+  ctx.moveTo(pts[0].x, pts[0].y);
+  for (let i = 1; i <= segIndex; i++) {
+    ctx.lineTo(pts[i].x, pts[i].y);
   }
-  ctx.lineTo(currentPos.x, currentPos.y);
+  ctx.lineTo(curX, curY);
   ctx.stroke();
   
-  ROUTE_WAYPOINTS.forEach((pt, idx) => {
+  // Waypoint Hubs
+  pts.forEach((pt, idx) => {
     const isOrigin = idx === 0;
-    const isDest = idx === ROUTE_WAYPOINTS.length - 1;
+    const isDest = idx === pts.length - 1;
     
     ctx.fillStyle = isOrigin ? '#ea580c' : (isDest ? '#10b981' : '#64748b');
     ctx.beginPath();
-    ctx.arc(pt.x, pt.y, isOrigin || isDest ? 8 : 3.5, 0, Math.PI * 2);
+    ctx.arc(pt.x, pt.y, isOrigin || isDest ? 8 : 4, 0, Math.PI * 2);
     ctx.fill();
     
     if (isOrigin) {
       ctx.fillStyle = '#fdba74';
       ctx.font = 'bold 11px sans-serif';
-      ctx.fillText('🏛️ Kitchen (Origin)', pt.x - 25, pt.y - 14);
+      ctx.fillText('🏛️ Kitchen (Bawarchi)', Math.max(10, pt.x - 30), Math.max(20, pt.y - 14));
     } else if (isDest) {
       ctx.fillStyle = '#86efac';
       ctx.font = 'bold 11px sans-serif';
-      ctx.fillText('🏠 Customer (Destination)', pt.x - 70, pt.y + 24);
+      ctx.fillText('🏠 Customer (Home)', pt.x - 75, pt.y + 24);
     }
   });
   
-  const pulseRadius = 14 + (Math.sin(Date.now() / 140) * 6);
+  // Animated Pulsing Radar Beacon around Rider
+  const pulseRadius = 14 + (Math.sin(Date.now() / 130) * 6);
   ctx.strokeStyle = 'rgba(56, 189, 248, 0.7)';
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.arc(currentPos.x, currentPos.y, pulseRadius, 0, Math.PI * 2);
+  ctx.arc(curX, curY, pulseRadius, 0, Math.PI * 2);
   ctx.stroke();
   
+  // Draw Rider Scooter Dot
   ctx.fillStyle = '#38bdf8';
   ctx.beginPath();
-  ctx.arc(currentPos.x, currentPos.y, 10, 0, Math.PI * 2);
+  ctx.arc(curX, curY, 10, 0, Math.PI * 2);
   ctx.fill();
   
+  // Rider Label Badge
   ctx.fillStyle = '#ffffff';
-  ctx.font = 'bold 10px sans-serif';
-  ctx.fillText('🛵 Rider (Ramesh)', currentPos.x - 24, currentPos.y - 15);
+  ctx.font = 'bold 11px sans-serif';
+  ctx.fillText('🛵 Rider (Ramesh)', Math.max(10, curX - 25), Math.max(16, curY - 14));
 }
