@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=2026.5" />
+  <link rel="stylesheet" href="styles.css?v=2026.7" />
 </head>
 <body>
 
@@ -198,7 +198,7 @@
             </div>
 
             <div style="display:flex; justify-content:flex-end; margin-top:-0.4rem; margin-bottom:1rem;">
-              <a href="javascript:void(0)" id="link-forgot-password" style="font-size:0.85rem; font-weight:600; color:#ea580c; text-decoration:none; display:inline-flex; align-items:center; gap:0.35rem; cursor:pointer;">
+              <a href="javascript:void(0)" id="link-forgot-password" onclick="openForgotPasswordModal(); return false;" style="font-size:0.85rem; font-weight:600; color:#ea580c; text-decoration:none; display:inline-flex; align-items:center; gap:0.35rem; cursor:pointer;">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
                 Forgot Password?
               </a>
@@ -917,7 +917,7 @@
           <span class="badge-tag blue" style="background:#e0f2fe; color:#0369a1; border-color:#bae6fd;">🔐 Identity Security</span>
           <h3 style="margin-top:0.25rem;">Account Password Recovery</h3>
         </div>
-        <button class="btn-close" id="btn-close-forgot-modal" type="button">&times;</button>
+        <button class="btn-close" id="btn-close-forgot-modal" type="button" onclick="closeForgotPasswordModal()">&times;</button>
       </div>
 
       <div class="modal-body" style="padding: 1.25rem 1.5rem;">
@@ -948,7 +948,7 @@
                 <span id="captcha-text">K7M9X2</span>
                 <div style="position:absolute; inset:0; background:repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(255,255,255,0.04) 10px, rgba(255,255,255,0.04) 20px); pointer-events:none;"></div>
               </div>
-              <button type="button" class="btn btn-secondary" id="btn-refresh-captcha" title="Generate New Captcha Code" style="padding:0.65rem 0.85rem; border-radius:8px; display:flex; align-items:center; gap:0.35rem;">
+              <button type="button" class="btn btn-secondary" id="btn-refresh-captcha" onclick="refreshCaptchaDisplay()" title="Generate New Captcha Code" style="padding:0.65rem 0.85rem; border-radius:8px; display:flex; align-items:center; gap:0.35rem;">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
                 <span>Refresh</span>
               </button>
@@ -963,7 +963,7 @@
 
           <!-- Buttons -->
           <div style="display:flex; justify-content:flex-end; gap:0.75rem;">
-            <button type="button" class="btn btn-secondary" id="btn-cancel-forgot">Cancel</button>
+            <button type="button" class="btn btn-secondary" id="btn-cancel-forgot" onclick="closeForgotPasswordModal()">Cancel</button>
             <button type="submit" class="btn btn-primary" id="btn-submit-forgot">
               <span>Verify & Reveal Password</span>
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
@@ -1404,6 +1404,6 @@
   <!-- Toast Notification Container -->
   <div class="toast-container" id="toast-container"></div>
 
-  <script src="app.js?v=2026.6"></script>
+  <script src="app.js?v=2026.7"></script>
 </body>
 </html>

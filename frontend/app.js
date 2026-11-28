@@ -431,7 +431,10 @@ function openForgotPasswordModal() {
   }
 
   refreshCaptchaDisplay();
-  if (modal) modal.classList.add('active');
+  if (modal) {
+    modal.classList.add('open');
+    modal.classList.add('active');
+  }
   if (inputEmail && !inputEmail.value) {
     inputEmail.focus();
   } else {
@@ -442,12 +445,19 @@ function openForgotPasswordModal() {
 
 function closeForgotPasswordModal() {
   const modal = document.getElementById('modal-forgot-password');
-  if (modal) modal.classList.remove('active');
+  if (modal) {
+    modal.classList.remove('open');
+    modal.classList.remove('active');
+  }
   if (forgotPasswordTimer) {
     clearInterval(forgotPasswordTimer);
     forgotPasswordTimer = null;
   }
 }
+
+window.openForgotPasswordModal = openForgotPasswordModal;
+window.closeForgotPasswordModal = closeForgotPasswordModal;
+window.refreshCaptchaDisplay = refreshCaptchaDisplay;
 
 function setupForgotPassword(activateLoginTab) {
   const linkForgot = document.getElementById('link-forgot-password');
