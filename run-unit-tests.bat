@@ -38,7 +38,7 @@ echo [*] Using JAVA_HOME: %JAVA_HOME%
 echo [*] Running JUnit 5 and Mockito Unit Tests across microservices...
 echo.
 
-call .\mvnw.cmd test -Dtest=*UnitTest
+call .\mvnw.cmd test "-Dtest=*UnitTest" "-Dsurefire.failIfNoSpecifiedTests=false"
 
 echo.
 echo ===============================================================================
