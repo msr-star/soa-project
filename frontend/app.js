@@ -6,7 +6,7 @@
  * - Top bar Signup and Login buttons
  * - Signup flow without OTP (after signup, user logs in normally)
  * - Separate and distinct behavior for Customer vs Admin
- * - Images from Pexels with reliable fallbacks
+ * - Clean typographic cards (no food/restaurant images)
  * - Simple Veg / Non-Veg diet tags only
  */
 
@@ -30,47 +30,6 @@ async function detectGatewayPort() {
   }
   return API_GATEWAY_URL;
 }
-
-// Verified High-Speed Indian Food Photos (Direct Unsplash Food CDN)
-const FOOD_PHOTOS = {
-  // Restaurant 1: Biryani & North Indian
-  biryani1: "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=500&auto=format&fit=crop&q=80", // Chicken Dum Biryani
-  paneer: "https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?w=500&auto=format&fit=crop&q=80",  // Paneer Butter Masala
-  kebab: "https://images.unsplash.com/photo-1599488615731-7e5c2823ff28?w=500&auto=format&fit=crop&q=80",   // Chicken Tikka Kebab
-  naan: "https://images.unsplash.com/photo-1626074353765-517a681e40be?w=500&auto=format&fit=crop&q=80",    // Butter Naan
-  gulabJamun: "https://images.unsplash.com/photo-1605197148560-eb05eec077c5?w=500&auto=format&fit=crop&q=80", // Gulab Jamun
-
-  // Restaurant 2: South Indian Tiffins
-  dosa: "https://images.unsplash.com/photo-1668236543090-82eba5ee5976?w=500&auto=format&fit=crop&q=80",    // Masala Dosa
-  idli: "https://images.unsplash.com/photo-1589301760014-d929f3979dbc?w=500&auto=format&fit=crop&q=80",    // Idli Vada Sambar
-  samosa: "https://images.unsplash.com/photo-1601050690597-df0568f70950?w=500&auto=format&fit=crop&q=80",  // Samosa
-  poori: "https://images.unsplash.com/photo-1626777552726-4a6b54c97e46?w=500&auto=format&fit=crop&q=80",   // Poori Bhaji
-  coffee: "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?w=500&auto=format&fit=crop&q=80",  // Filter Coffee
-
-  // Restaurant 3: Punjabi Dhaba Curries
-  butterChicken: "https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?w=500&auto=format&fit=crop&q=80", // Butter Chicken
-  dalMakhani: "https://images.unsplash.com/photo-1546833999-b9f581a1996d?w=500&auto=format&fit=crop&q=80", // Dal Makhani
-  kadaiPaneer: "https://images.unsplash.com/photo-1546833998-877b37c2e5c6?w=500&auto=format&fit=crop&q=80", // Kadai Paneer
-  roti: "https://images.unsplash.com/photo-1601050690117-94f5f6fa8bd7?w=500&auto=format&fit=crop&q=80",    // Tandoori Roti
-  lassi: "https://images.unsplash.com/photo-1571091718767-18b5b1457add?w=500&auto=format&fit=crop&q=80",   // Sweet Lassi
-
-  // Restaurant Covers
-  restaurant1: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=800&auto=format&fit=crop&q=80", // Grand Bawarchi
-  restaurant2: "https://images.unsplash.com/photo-1552611052-33e04de081de?w=800&auto=format&fit=crop&q=80", // Udupi Tiffins
-  restaurant3: "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=800&auto=format&fit=crop&q=80"  // Punjabi Dhaba
-};
-
-// Aliases for backwards compatibility with existing UI mappings
-const PEXELS_PHOTOS = {
-  ...FOOD_PHOTOS,
-  biryani2: FOOD_PHOTOS.paneer,
-  dessert1: FOOD_PHOTOS.gulabJamun,
-  pizza: FOOD_PHOTOS.dosa,
-  pasta: FOOD_PHOTOS.idli,
-  tiramisu: FOOD_PHOTOS.coffee,
-  salad: FOOD_PHOTOS.dalMakhani,
-  bowl: FOOD_PHOTOS.butterChicken
-};
 
 // Service Ports for Direct Health Pinging (Dynamically built with API_GATEWAY_URL)
 function getServicesMap() {
@@ -950,7 +909,7 @@ document.getElementById('btn-logout').addEventListener('click', () => {
 });
 
 // ============================================================
-// 3. RESTAURANTS & FOOD (PEXELS IMAGES & VEG / NON-VEG ONLY)
+// 3. RESTAURANTS & FOOD (TEXT-FIRST CLEAN CARDS, NO IMAGES)
 // ============================================================
 async function loadRestaurants() {
   try {
@@ -968,7 +927,6 @@ async function loadRestaurants() {
         cuisine: "Hyderabadi Biryani & North Indian",
         address: "Plot 42, Main Road, Sector 5",
         rating: 4.8,
-        imageUrl: FOOD_PHOTOS.restaurant1,
         isOpen: true
       },
       {
@@ -977,7 +935,6 @@ async function loadRestaurants() {
         cuisine: "South Indian Tiffins & Breakfast",
         address: "12 Temple Street, Near Station",
         rating: 4.7,
-        imageUrl: FOOD_PHOTOS.restaurant2,
         isOpen: true
       },
       {
@@ -986,7 +943,6 @@ async function loadRestaurants() {
         cuisine: "Authentic North Indian & Tandoor",
         address: "8 Highway Cross, Green Avenue",
         rating: 4.9,
-        imageUrl: FOOD_PHOTOS.restaurant3,
         isOpen: true
       }
     ];
@@ -1006,17 +962,15 @@ function renderRestaurants() {
   container.innerHTML = state.restaurants.map(r => `
     <div class="restaurant-card ${state.activeRestaurant && state.activeRestaurant.id === r.id ? 'active' : ''}" 
          onclick="selectRestaurant(${r.id})">
-      <div class="rest-img-wrapper">
-        <img class="rest-img" src="${r.imageUrl || FOOD_PHOTOS.restaurant1}" alt="${r.name}" 
-             onerror="this.src='${FOOD_PHOTOS.restaurant1}'" />
-        <div class="rest-rating-pill">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="#f59e0b" stroke="#f59e0b"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
-          ${r.rating}
-        </div>
-      </div>
       <div class="rest-info">
+        <div class="rest-card-header">
+          <span class="rest-cuisine-badge">${r.cuisine}</span>
+          <div class="rest-rating-pill">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="#f59e0b" stroke="#f59e0b"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+            ${r.rating}
+          </div>
+        </div>
         <h3 class="rest-title">${r.name}</h3>
-        <p class="rest-cuisine">${r.cuisine}</p>
         <p class="rest-address">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
           ${r.address}
@@ -1054,27 +1008,27 @@ async function loadMenuItems(restaurantId) {
   } catch (err) {
     if (restaurantId === 1) {
       state.menuItems = [
-        { id: 101, restaurantId: 1, name: "Hyderabadi Chicken Dum Biryani", description: "Aromatic basmati rice cooked with tender spiced chicken pieces and saffron", price: 240.00, category: "Biryani", isVeg: false, isAvailable: true, imageUrl: FOOD_PHOTOS.biryani1 },
-        { id: 102, restaurantId: 1, name: "Paneer Butter Masala", description: "Soft cottage cheese cubes simmered in rich creamy butter tomato gravy", price: 180.00, category: "Curries", isVeg: true, isAvailable: true, imageUrl: FOOD_PHOTOS.paneer },
-        { id: 103, restaurantId: 1, name: "Tandoori Chicken Tikka", description: "Juicy chicken chunks marinated in spiced yogurt and grilled in tandoor", price: 220.00, category: "Starters", isVeg: false, isAvailable: true, imageUrl: FOOD_PHOTOS.kebab },
-        { id: 104, restaurantId: 1, name: "Garlic Butter Naan", description: "Fresh tandoor-baked flatbread topped with minced garlic and melted butter", price: 40.00, category: "Breads", isVeg: true, isAvailable: true, imageUrl: FOOD_PHOTOS.naan },
-        { id: 105, restaurantId: 1, name: "Gulab Jamun (2 Pcs)", description: "Warm golden milk dumplings soaked in cardamom sugar syrup", price: 60.00, category: "Desserts", isVeg: true, isAvailable: true, imageUrl: FOOD_PHOTOS.gulabJamun }
+        { id: 101, restaurantId: 1, name: "Hyderabadi Chicken Dum Biryani", description: "Aromatic basmati rice cooked with tender spiced chicken pieces and saffron", price: 240.00, category: "Biryani", isVeg: false, isAvailable: true },
+        { id: 102, restaurantId: 1, name: "Paneer Butter Masala", description: "Soft cottage cheese cubes simmered in rich creamy butter tomato gravy", price: 180.00, category: "Curries", isVeg: true, isAvailable: true },
+        { id: 103, restaurantId: 1, name: "Tandoori Chicken Tikka", description: "Juicy chicken chunks marinated in spiced yogurt and grilled in tandoor", price: 220.00, category: "Starters", isVeg: false, isAvailable: true },
+        { id: 104, restaurantId: 1, name: "Garlic Butter Naan", description: "Fresh tandoor-baked flatbread topped with minced garlic and melted butter", price: 40.00, category: "Breads", isVeg: true, isAvailable: true },
+        { id: 105, restaurantId: 1, name: "Gulab Jamun (2 Pcs)", description: "Warm golden milk dumplings soaked in cardamom sugar syrup", price: 60.00, category: "Desserts", isVeg: true, isAvailable: true }
       ];
     } else if (restaurantId === 2) {
       state.menuItems = [
-        { id: 201, restaurantId: 2, name: "Crispy Masala Dosa", description: "Crispy golden fermented crepe filled with spiced potato masala and coconut chutney", price: 80.00, category: "Tiffins", isVeg: true, isAvailable: true, imageUrl: FOOD_PHOTOS.dosa },
-        { id: 202, restaurantId: 2, name: "Steamed Idli & Vada Combo", description: "Fluffy steamed rice cakes and crispy lentil donuts served with piping hot sambar", price: 60.00, category: "Tiffins", isVeg: true, isAvailable: true, imageUrl: FOOD_PHOTOS.idli },
-        { id: 203, restaurantId: 2, name: "Crispy Punjabi Samosa (2 Pcs)", description: "Golden flaky pastry stuffed with spiced potato, cumin and green peas", price: 30.00, category: "Snacks", isVeg: true, isAvailable: true, imageUrl: FOOD_PHOTOS.samosa },
-        { id: 204, restaurantId: 2, name: "Poori Masala Bhaji", description: "Puffed deep-fried bread served with rich spiced potato curry", price: 70.00, category: "Tiffins", isVeg: true, isAvailable: true, imageUrl: FOOD_PHOTOS.poori },
-        { id: 205, restaurantId: 2, name: "South Indian Filter Coffee", description: "Traditional strong aromatic chicory-blended frothed hot milk coffee", price: 35.00, category: "Beverages", isVeg: true, isAvailable: true, imageUrl: FOOD_PHOTOS.coffee }
+        { id: 201, restaurantId: 2, name: "Crispy Masala Dosa", description: "Crispy golden fermented crepe filled with spiced potato masala and coconut chutney", price: 80.00, category: "Tiffins", isVeg: true, isAvailable: true },
+        { id: 202, restaurantId: 2, name: "Steamed Idli & Vada Combo", description: "Fluffy steamed rice cakes and crispy lentil donuts served with piping hot sambar", price: 60.00, category: "Tiffins", isVeg: true, isAvailable: true },
+        { id: 203, restaurantId: 2, name: "Crispy Punjabi Samosa (2 Pcs)", description: "Golden flaky pastry stuffed with spiced potato, cumin and green peas", price: 30.00, category: "Snacks", isVeg: true, isAvailable: true },
+        { id: 204, restaurantId: 2, name: "Poori Masala Bhaji", description: "Puffed deep-fried bread served with rich spiced potato curry", price: 70.00, category: "Tiffins", isVeg: true, isAvailable: true },
+        { id: 205, restaurantId: 2, name: "South Indian Filter Coffee", description: "Traditional strong aromatic chicory-blended frothed hot milk coffee", price: 35.00, category: "Beverages", isVeg: true, isAvailable: true }
       ];
     } else {
       state.menuItems = [
-        { id: 301, restaurantId: 3, name: "Authentic Butter Chicken", description: "Tandoori chicken pieces tossed in velvet makhani gravy with fenugreek", price: 260.00, category: "Curries", isVeg: false, isAvailable: true, imageUrl: FOOD_PHOTOS.butterChicken },
-        { id: 302, restaurantId: 3, name: "Dal Makhani", description: "Slow-cooked black lentils and kidney beans simmered overnight with butter and fresh cream", price: 160.00, category: "Curries", isVeg: true, isAvailable: true, imageUrl: FOOD_PHOTOS.dalMakhani },
-        { id: 303, restaurantId: 3, name: "Kadai Paneer", description: "Cottage cheese tossed with bell peppers, onions, and freshly ground kadai spices", price: 190.00, category: "Curries", isVeg: true, isAvailable: true, imageUrl: FOOD_PHOTOS.kadaiPaneer },
-        { id: 304, restaurantId: 3, name: "Tandoori Roti (2 Pcs)", description: "Whole wheat unleavened flatbread baked in traditional clay tandoor", price: 20.00, category: "Breads", isVeg: true, isAvailable: true, imageUrl: FOOD_PHOTOS.roti },
-        { id: 305, restaurantId: 3, name: "Sweet Punjabi Lassi", description: "Thick, creamy chilled yogurt beverage topped with cardamom and malai", price: 50.00, category: "Beverages", isVeg: true, isAvailable: true, imageUrl: FOOD_PHOTOS.lassi }
+        { id: 301, restaurantId: 3, name: "Authentic Butter Chicken", description: "Tandoori chicken pieces tossed in velvet makhani gravy with fenugreek", price: 260.00, category: "Curries", isVeg: false, isAvailable: true },
+        { id: 302, restaurantId: 3, name: "Dal Makhani", description: "Slow-cooked black lentils and kidney beans simmered overnight with butter and fresh cream", price: 160.00, category: "Curries", isVeg: true, isAvailable: true },
+        { id: 303, restaurantId: 3, name: "Kadai Paneer", description: "Cottage cheese tossed with bell peppers, onions, and freshly ground kadai spices", price: 190.00, category: "Curries", isVeg: true, isAvailable: true },
+        { id: 304, restaurantId: 3, name: "Tandoori Roti (2 Pcs)", description: "Whole wheat unleavened flatbread baked in traditional clay tandoor", price: 20.00, category: "Breads", isVeg: true, isAvailable: true },
+        { id: 305, restaurantId: 3, name: "Sweet Punjabi Lassi", description: "Thick, creamy chilled yogurt beverage topped with cardamom and malai", price: 50.00, category: "Beverages", isVeg: true, isAvailable: true }
       ];
     }
   }
@@ -1099,24 +1053,22 @@ function renderCustomerDishes() {
     return;
   }
 
-  // Render Dishes: STRICTLY SIMPLE VEG 🟢 / NON-VEG 🔴 TAG ONLY
+  // Render Dishes: Clean Typographic Cards (Veg / Non-Veg + Category + Name + Price + Action)
   container.innerHTML = filtered.map(dish => `
     <div class="dish-card ${!dish.isAvailable ? 'out-of-stock' : ''}">
       <div class="dish-info">
-        <!-- SIMPLE VEG / NON-VEG TAG ONLY -->
-        <span class="diet-pill ${dish.isVeg ? 'veg' : 'non-veg'}">
-          ${dish.isVeg ? 'Veg 🟢' : 'Non-Veg 🔴'}
-        </span>
+        <div class="dish-meta-row">
+          <span class="diet-pill ${dish.isVeg ? 'veg' : 'non-veg'}">
+            ${dish.isVeg ? 'Veg 🟢' : 'Non-Veg 🔴'}
+          </span>
+          ${dish.category ? `<span class="dish-category-tag">${dish.category}</span>` : ''}
+        </div>
 
         <h4 class="dish-title">${dish.name}</h4>
         <p class="dish-desc">${dish.description || ''}</p>
-        <div class="dish-price-row">
-          <span class="dish-price">₹${Number(dish.price).toFixed(2)}</span>
-        </div>
       </div>
-      <div class="dish-thumb-wrapper">
-        <img class="dish-thumb" src="${dish.imageUrl || PEXELS_PHOTOS.biryani1}" alt="${dish.name}" 
-             onerror="this.src='${PEXELS_PHOTOS.biryani1}'" />
+      <div class="dish-price-row">
+        <span class="dish-price">₹${Number(dish.price).toFixed(2)}</span>
         ${!dish.isAvailable ? '<span class="stock-tag-soldout">Sold Out</span>' : ''}
         ${dish.isAvailable ? `<button class="btn-add-cart" onclick="addToCart(${dish.id})">Add +</button>` : ''}
       </div>
@@ -1158,17 +1110,13 @@ function renderPartnerTable() {
   }
 
   if (state.menuItems.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="7" class="text-center">No menu items found in database for this restaurant.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="6" class="text-center">No menu items found in database for this restaurant.</td></tr>`;
     return;
   }
 
   tbody.innerHTML = state.menuItems.map(dish => `
     <tr>
       <td><code>#${dish.id}</code></td>
-      <td>
-        <img class="table-thumb" src="${dish.imageUrl || PEXELS_PHOTOS.biryani1}" alt="${dish.name}" 
-             onerror="this.src='${PEXELS_PHOTOS.biryani1}'" />
-      </td>
       <td>
         <strong>${dish.name}</strong>
         <div style="font-size:0.75rem; color:#64748b;">${dish.description || ''}</div>
@@ -1213,7 +1161,6 @@ async function executeInsertDish(e) {
   const isVeg = document.getElementById('input-dish-veg').value === 'true';
   const isAvailable = document.getElementById('input-dish-available').value === 'true';
   const description = document.getElementById('input-dish-desc').value.trim();
-  const imageUrl = document.getElementById('input-dish-image').value.trim();
 
   const newDish = {
     name,
@@ -1222,7 +1169,7 @@ async function executeInsertDish(e) {
     isVeg,
     isAvailable,
     description,
-    imageUrl: imageUrl || PEXELS_PHOTOS.biryani1
+    imageUrl: ''
   };
 
   try {
